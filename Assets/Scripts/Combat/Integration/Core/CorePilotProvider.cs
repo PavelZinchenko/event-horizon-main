@@ -17,7 +17,7 @@ namespace Combat.Integration.Core
     // its bay; a clone its own or the clone tree. The runner creates the pilot at the spawn event, so it exists before the
     // adapter handles that event. In an online duel the session thread creates the pilots while the main thread reads
     // the player pilots (phase 7, step 6), so that map sits behind a lock.
-    public sealed class CorePilotProvider : IPilotProvider
+    public sealed class CorePilotProvider : IPilotProvider, IPlayerPilots
     {
         // playerSide −1: no player pilots, every ship runs its tree (Editor checks). An AI level below 0 gives enemy
         // ships no tree (legacy EmptyController, for testing); they keep the automatic keys.

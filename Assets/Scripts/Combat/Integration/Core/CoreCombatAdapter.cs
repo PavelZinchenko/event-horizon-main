@@ -46,9 +46,10 @@ namespace Combat.Integration.Core
             IGameSettings gameSettings,
             UnityEngine.SceneManagement.Scene scene,
             [InjectOptional] CoreDuelBattle duel)
-            : base(database, resourceLocator, exitTrigger, localization, playerInputSignal, soundPlayer, scene)
+            : base(resourceLocator, exitTrigger.Fire, localization, playerInputSignal, soundPlayer, scene)
         {
             _combatModel = combatModel;
+            _duel = duel;
             _combatMenu = combatMenu;
             _shipSelectionPanel = shipSelectionPanel;
 
@@ -118,7 +119,21 @@ namespace Combat.Integration.Core
             // Step 4: the power saving mode draws no engine trails (legacy TrailRendererPool).
             var viewSettings = new CombatViewSettings(damageText: gameSettings.ShowDamage, shadows: false, staticWrecks: false,
                 trails: gameSettings.QualityMode >= 0);
-            Initialize(mapper, pilots, runner, trees, duel, seed, torus, asteroids, !rules.DisablePlanet, viewSettings);
+            // The peer deploys its own ships: a duel runs only the player commander, each frame.
+            IBattleSource source = duel != null
+                ? new CoreDuelSource(duel, RunPlayerCommander)
+                : new LocalBattleSource(runner, trees, PlayerSide);
+            Initialize(mapper, pilots, source, new CoreLegacyFraming(), torus, asteroids != null, viewSettings);
+            // Step 10: the legacy planet, presentation only (D8).
+            if (!rules.DisablePlanet)
+                _planet = CorePlanet.Create(seed, torus, scene);
+#if UNITY_EDITOR
+            // Phase 5b, step 3: the owner reviews the effects in the Combat > Effect Preview window. Not in a duel: it maps
+            // ships while the session thread reads the mapper.
+            if (duel == null)
+                _effectPreview = new CoreEffectPreview(Renderer, VisualEffects, Sounds, database, resourceLocator,
+                    () => TryGetCore(PlayerShip, out var core) ? core : default);
+#endif
 
             messenger.AddListener(EventType.EscapeKeyPressed, OnEscapeKeyPressed);
         }
@@ -203,11 +218,11 @@ namespace Combat.Integration.Core
         // Legacy CombatManager.CanChangeShip. A duel allows DuelMaxRetreats (owner, 2026-11-14).
         public bool CanChangeShip =>
             IsRunning && _combatModel.Rules.ShipSelection == PlayerShipSelectionMode.Default && Count(CombatSide.Player, ShipStatus.Ready) > 0 &&
-            (Duel == null || _retreats < DuelMaxRetreats);
+            (_duel == null || _retreats < DuelMaxRetreats);
 
         // Legacy CombatManager.CanCallNextEnemy; the menu shows the button by this rule only (TM5).
         public bool CanCallReinforcement => IsRunning && CanCallNextEnemy;
-        public bool KillAllAllowedByRules => Duel == null && _combatModel.Rules.KillThemAllButton;
+        public bool KillAllAllowedByRules => _duel == null && _combatModel.Rules.KillThemAllButton;
 
         #endregion
 
@@ -227,9 +242,9 @@ namespace Combat.Integration.Core
             if (!CanChangeShip || ship != ControlledShip || ship == _retreatRequested || !TryGetCore(ship, out var core))
                 return;
 
-            if (Duel != null)
+            if (_duel != null)
             {
-                Duel.Thread.Post(SessionCommand.Retreat(core));
+                _duel.Thread.Post(SessionCommand.Retreat(core));
                 _retreatRequested = ship;
             }
             else if (Runner.Retreat(core, Runner.Tick))
@@ -247,9 +262,9 @@ namespace Combat.Integration.Core
             if (!IsRunning)
                 return;
             // The duel's result comes back in a later snapshot, once the peer has the surrender.
-            if (Duel != null)
+            if (_duel != null)
             {
-                Duel.Thread.Post(SessionCommand.Surrender(LocalSide));
+                _duel.Thread.Post(SessionCommand.Surrender(LocalSide));
                 _surrendered = true;
                 return;
             }
@@ -265,7 +280,7 @@ namespace Combat.Integration.Core
 
         public void KillAllEnemies()
         {
-            if (!IsRunning || Duel != null)
+            if (!IsRunning || _duel != null)
                 return;
 #if !UNITY_EDITOR
             if (!KillAllAllowedByRules)
@@ -291,8 +306,17 @@ namespace Combat.Integration.Core
             RunPlayerCommander();
         }
 
-        // The peer deploys its own ships.
-        protected override void OnDuelFrame() => RunPlayerCommander();
+        protected override void RenderMode(Vector2 anchor, float deltaTime) => _planet?.Render(anchor, deltaTime);
+
+        // The duel state owns the session thread and stops it.
+        protected override void DisposeMode()
+        {
+#if UNITY_EDITOR
+            _effectPreview?.Dispose();
+#endif
+            _planet?.Dispose();
+            _duel = null;
+        }
 
         protected override void BeginSnapshot(BattleSnapshot snapshot)
         {
@@ -347,7 +371,7 @@ namespace Combat.Integration.Core
             }
             else
             {
-                if (Duel != null && slot.Side == CombatSide.Player && item.TransitionReason == UnitTransitionReason.Retreated)
+                if (_duel != null && slot.Side == CombatSide.Player && item.TransitionReason == UnitTransitionReason.Retreated)
                     _retreats++;
                 slot.ActiveEntity = EntityId.None;
                 if (previous == ShipStatus.Active)
@@ -384,9 +408,9 @@ namespace Combat.Integration.Core
 
             CheckOutcome(result);
             // Phase 7, step 6 check: both players log the same result; the sides are core sides.
-            if (Duel != null)
+            if (_duel != null)
             {
-                Duel.Result = result;
+                _duel.Result = result;
                 Debug.Log($"CoreCombatAdapter: duel result {result}, local side {LocalSide}, tick {LastTick}");
             }
             ScheduleExit(_surrendered || result.Reason == BattleEndReason.ShipLost ? 0f : ExitDelaySeconds);
@@ -448,7 +472,7 @@ namespace Combat.Integration.Core
             get
             {
                 // The peer deploys its own ships.
-                if (Duel != null)
+                if (_duel != null)
                     return false;
                 var rules = _combatModel.Rules;
                 if (rules.TimeOutMode != TimeOutMode.CallNextEnemy && rules.TimeOutMode != TimeOutMode.CallNextEnemyOrDraw)
@@ -480,7 +504,7 @@ namespace Combat.Integration.Core
         {
             if (Count(CombatSide.Player, ShipStatus.Active) > 0)
                 return;
-            if (Duel == null && Count(CombatSide.Enemy, ShipStatus.Active) == 0)
+            if (_duel == null && Count(CombatSide.Enemy, ShipStatus.Active) == 0)
                 return;
             if (IsDeployPending(_enemySlots) || IsDeployPending(_playerSlots))
                 return;
@@ -508,7 +532,7 @@ namespace Combat.Integration.Core
             }
 
             _nextDeployTick[(int)CombatSide.Player] = CommandTick + DeployDelayTicks;
-            if (Duel != null && _selectionDeadline == NoDeadline)
+            if (_duel != null && _selectionDeadline == NoDeadline)
                 _selectionDeadline = CommandTick + SelectionLimitTicks;
             var panel = _shipSelectionPanel.Value;
             if (panel)
@@ -526,9 +550,9 @@ namespace Combat.Integration.Core
 
             // The session thread submits a duel deployment at its own tick, which this thread does not know: the request
             // counts as pending for DuelPendingTicks.
-            if (Duel != null)
+            if (_duel != null)
             {
-                Duel.Thread.Post(SessionCommand.Deploy(ToCore(slot.Id)));
+                _duel.Thread.Post(SessionCommand.Deploy(ToCore(slot.Id)));
                 slot.PendingDeployTick = CommandTick + DuelPendingTicks;
                 return;
             }
@@ -713,6 +737,12 @@ namespace Combat.Integration.Core
         // Active ship limits by CombatSide, as given to the core.
         private readonly int[] _maxActive = new int[2];
         private bool _enemiesStarted;
+        // Null after disposal and in a local battle.
+        private CoreDuelBattle _duel;
+        private readonly CorePlanet _planet;
+#if UNITY_EDITOR
+        private readonly CoreEffectPreview _effectPreview;
+#endif
 
         private readonly List<Slot> _playerSlots = new List<Slot>();
         private readonly List<Slot> _enemySlots = new List<Slot>();

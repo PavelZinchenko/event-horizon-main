@@ -48,7 +48,7 @@ namespace Combat.Integration.Core
             ISoundPlayer soundPlayer,
             IGameSettings gameSettings,
             UnityEngine.SceneManagement.Scene scene)
-            : base(database, resourceLocator, exitTrigger, localization, playerInputSignal, soundPlayer, scene)
+            : base(resourceLocator, exitTrigger.Fire, localization, playerInputSignal, soundPlayer, scene)
         {
             _exploration = exploration;
             _messenger = messenger;
@@ -72,7 +72,13 @@ namespace Combat.Integration.Core
             var viewSettings = new CombatViewSettings(damageText: gameSettings.ShowDamage, shadows: true, staticWrecks: true,
                 trails: gameSettings.QualityMode >= 0);
             // No asteroids and no combat planet: the scene draws the planet's surface (PlanetBackground).
-            Initialize(mapper, pilots, runner, trees, null, seed, torus, null, false, viewSettings);
+            Initialize(mapper, pilots, new LocalBattleSource(runner, trees, PlayerSide), new CoreLegacyFraming(), torus, false,
+                viewSettings);
+#if UNITY_EDITOR
+            // Phase 5b, step 3: the Combat > Effect Preview window.
+            _effectPreview = new CoreEffectPreview(Renderer, VisualEffects, Sounds, database, resourceLocator,
+                () => TryGetCore(PlayerShip, out var core) ? core : default);
+#endif
 
             _objects = CoreExplorationObjects.Create(_setup, exploration, resourceLocator, scene);
 
@@ -218,6 +224,9 @@ namespace Combat.Integration.Core
             _messenger.RemoveListener(EventType.Surrender, Surrender);
             _messenger.RemoveListener(EventType.KillAllEnemies, KillAllEnemies);
             _objects?.Dispose();
+#if UNITY_EDITOR
+            _effectPreview?.Dispose();
+#endif
         }
 
         #endregion
@@ -328,6 +337,9 @@ namespace Combat.Integration.Core
 
         private readonly CoreExplorationSetup _setup;
         private readonly CoreExplorationObjects _objects;
+#if UNITY_EDITOR
+        private readonly CoreEffectPreview _effectPreview;
+#endif
         private readonly IShipSpecification _playerSpecification;
         private readonly ExplorationData _exploration;
         private readonly IMessenger _messenger;
