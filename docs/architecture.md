@@ -50,6 +50,7 @@ The domain core compiles without `UnityEngine`, so its tests run with plain `dot
 | `CombatSimulation.Core` | — | [core.md](../Assets/ModulesShared/docs/combat_simulator/core.md) |
 | `CombatSimulation.Runtime` | — | [runtime_session.md](../Assets/ModulesShared/docs/combat_simulator/runtime_session.md) |
 | `CombatSimulation.Network` | — | [network.md](../Assets/ModulesShared/docs/combat_simulator/network.md) |
+| `CombatModes` | — | [combat_modes.md](combat_modes.md) |
 
 ### Rules
 

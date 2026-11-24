@@ -1,0 +1,19 @@
+{
+    "name": "CombatModes",
+    "rootNamespace": "CombatModes",
+    "references": [
+        "CombatSimulation.Core",
+        "CombatSimulation.Physics",
+        "CombatSimulation.Modes",
+        "Utilites"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

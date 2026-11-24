@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using CombatSimulation.Modes;
+using CombatModes;
 using CombatSimulation.Physics;
 using CombatView;
 using CombatView.Views;

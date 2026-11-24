@@ -1,0 +1,24 @@
+{
+    "name": "CombatModes.Tests",
+    "rootNamespace": "CombatModes.Tests",
+    "references": [
+        "CombatModes",
+        "CombatSimulation.Core",
+        "CombatSimulation.Physics",
+        "CombatSimulation.Modes",
+        "Utilites"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": []
+}

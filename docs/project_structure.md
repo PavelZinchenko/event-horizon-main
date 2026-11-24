@@ -41,6 +41,7 @@ Assembly boundaries are defined by `.asmdef` files. Check references before movi
 
 - `AppConfiguration` - Generated application configuration plus shared font and UI theme assets. See [AppConfiguration module](app_configuration.md).
 - `BattleSimulator` - Combat simulation, ship behavior, weapons, physics, and combat AI. See [BattleSimulator module](battle_simulator.md).
+- `CombatModes` - Event Horizon's engine-free battle modes on the new combat core (exploration). See [CombatModes module](combat_modes.md).
 - `CombatView` - Event Horizon's prefabs for the shared combat views (`Resources/CombatView/`); the code is in `ModulesShared/CombatView`. See [Combat simulator: Views](../Assets/ModulesShared/docs/combat_simulator/unity_integration.md#views).
 - `CommonComponents` - Shared value types (IDs, money, prices), galaxy layout, signals, and general helpers. See [CommonComponents module](common_components.md) and its [issues](issues/common_components.md).
 - `Database` - Schema-driven game data, runtime access and serialization, migrations, and code-generation tools. See [Database module](database.md).

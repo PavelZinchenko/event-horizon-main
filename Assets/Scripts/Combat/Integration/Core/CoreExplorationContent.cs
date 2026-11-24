@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CombatModes;
 using CombatSimulation.Core;
-using CombatSimulation.Modes;
 using Constructor;
 using Game.Exploration;
 
