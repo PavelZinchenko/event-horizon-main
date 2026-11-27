@@ -60,10 +60,16 @@ namespace Gui.MainMenu
                 HostRelay();
         }
 
+        // A code that cannot be valid is a typing error, not a failure: no request and no exception.
         public void JoinGameRelay()
         {
-            if (CanStart())
+            if (!CanStart())
+                return;
+
+            if (DuelRelay.IsValidJoinCode(_joinCode?.Trim()))
                 JoinRelay();
+            else
+                SetStatus("$DuelInvalidCode");
         }
 
         public void CreateGameDirect()
@@ -277,7 +283,12 @@ namespace Gui.MainMenu
         {
             if (pending.IsCancellationRequested || pending != _pending) return;
             _pending = null;
-            Debug.LogException(e);
+            // A code that the service rejects or does not know is the player's input: the status line says it.
+            if (e is DuelServiceException { Error: DuelServiceError.InvalidCode or DuelServiceError.CodeNotFound } rejected)
+                Debug.Log($"DuelLobby: join code rejected ({rejected.Error}, code {rejected.Code})");
+            else
+                Debug.LogException(e);
+
             if (e is DuelServiceException service)
                 SetStatus(ServiceErrorKey(service.Error), service.Error == DuelServiceError.Unknown ? service.Code : 0);
             else
