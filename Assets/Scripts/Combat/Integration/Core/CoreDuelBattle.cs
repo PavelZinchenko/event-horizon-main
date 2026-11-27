@@ -5,9 +5,9 @@ using Combat.Component.Unit.Classification;
 using Combat.Domain;
 using CombatSimulation.Ai;
 using CombatSimulation.Physics;
+using CombatSimulation.Relay;
 using CombatSimulation.Runtime;
 using GameDatabase.Model;
-using OnlineDuel;
 using CoreEntityId = CombatSimulation.Core.EntityId;
 
 namespace Combat.Integration.Core
@@ -18,7 +18,7 @@ namespace Combat.Integration.Core
     // the transport; Dispose stops the thread, then closes the transport (Relay leave, network decision 10).
     // The local player's ships are CombatSide.Player, the peer's CombatSide.Enemy. The session runs pilots only for the
     // local entities: player pilots for the local ships, trees for their drones.
-    public sealed class CoreDuelBattle : IDisposable
+    public sealed class CoreDuelBattle : IRemoteBattle, IDisposable
     {
         public const int MaxQueuedSnapshots = 1500;
 

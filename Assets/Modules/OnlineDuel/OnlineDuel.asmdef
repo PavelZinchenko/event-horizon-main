@@ -3,11 +3,8 @@
     "rootNamespace": "OnlineDuel",
     "references": [
         "CombatSimulation.Network",
-        "Unity.Collections",
-        "Unity.Networking.Transport",
-        "Unity.Services.Authentication",
-        "Unity.Services.Core",
-        "Unity.Services.Multiplayer"
+        "CombatSimulation.Relay",
+        "Unity.Networking.Transport"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

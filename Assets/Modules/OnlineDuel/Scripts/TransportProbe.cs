@@ -2,6 +2,7 @@
 using System;
 using System.Threading;
 using CombatSimulation.Network;
+using CombatSimulation.Relay;
 using UnityEditor;
 using UnityEngine;
 
