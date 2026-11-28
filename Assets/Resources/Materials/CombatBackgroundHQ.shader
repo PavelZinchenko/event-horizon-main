@@ -5,7 +5,6 @@ Shader "CombatBackgroundHQ"
 		_MainTex ("Main (RGB)", 2D) = "black" {}
 		_DetailTex ("Detail (RGB)", 2D) = "black" {}
 		_NoiseTex ("Noise (ARGB)", 2D) = "black" {}
-		_StarColorTex ("Star colors (RGB)", 2D) = "black" {}
 		_AsteroidTex ("Asteroid (RGB)", 2D) = "black" {}
 		_StarBrightness("Star brighness", Float) = 0.5
 		_WorldToUv("WorldToUv", Float) = 0.005
@@ -36,16 +35,19 @@ Shader "CombatBackgroundHQ"
 				float2 texcoord : TEXCOORD0;
 			};
 
+			// Layer coordinates: uv01 = layers 1.0 and 0.95, uv23 = 0.9 and 0.8, uv45 = 0.7 and 0.6.
+			// The vertex shader computes them in float: fixed or half coordinates make the stars blocky on mobile.
 			struct v2f {
 				float4 vertex  : SV_POSITION;
-				float2 texcoord : TEXCOORD0;
+				float4 uv01 : TEXCOORD0;
+				float4 uv23 : TEXCOORD1;
+				float4 uv45 : TEXCOORD2;
 			};
 
 			sampler2D _MainTex;
 			sampler2D _DetailTex;
 
 			sampler2D _NoiseTex;
-			sampler2D _StarColorTex;
 			sampler2D _AsteroidTex;
 
 			uniform float4 _MainTex_ST;
@@ -53,6 +55,26 @@ Shader "CombatBackgroundHQ"
 
 			static const float NoiseMapSize = 256.0;
 			static const float NoiseMapStep = 0.00390625;// 1 / noise_map_size;
+			static const float NoiseMapHalfStep = 0.001953125;// texel centre of the point-filtered noise map
+
+			// Fit of the former star_color_map.png (bilinear, clamp): max error 6/255.
+			static const int StarColorKeyCount = 13;
+			static const float StarColorKeyU[StarColorKeyCount] = {
+				0.0020, 0.1348, 0.2285, 0.2988, 0.4238, 0.5254, 0.5996, 0.7207, 0.7676, 0.7949, 0.8887, 0.9590, 0.9980 };
+			static const float3 StarColorKeys[StarColorKeyCount] = {
+				float3(1.000, 1.000, 0.502),
+				float3(0.922, 0.812, 0.502),
+				float3(0.874, 0.563, 0.503),
+				float3(0.960, 0.495, 0.499),
+				float3(1.000, 0.510, 0.512),
+				float3(0.996, 0.762, 0.771),
+				float3(1.000, 1.000, 1.000),
+				float3(0.837, 0.998, 0.998),
+				float3(0.724, 0.999, 1.000),
+				float3(0.496, 1.000, 1.000),
+				float3(0.524, 0.891, 1.000),
+				float3(0.624, 0.742, 1.000),
+				float3(0.799, 0.498, 1.000) };
 
 			uniform float _StarSizeMultiplier;
 			uniform float _MainFlarePower;
@@ -73,7 +95,7 @@ Shader "CombatBackgroundHQ"
 			float4 star_data(float2 uv, float star_count, float minsize, float extrasize)
 			{
 				float2 cell = floor(uv * star_count);
-				float4 value = tex2D(_NoiseTex, cell*NoiseMapStep + star_count*1.5*NoiseMapStep);
+				float4 value = tex2D(_NoiseTex, cell*NoiseMapStep + star_count*1.5*NoiseMapStep + NoiseMapHalfStep);
 				float2 pos = frac(uv*star_count);
 				float2 center = value.xy;
 				float radius = minsize + value.z * extrasize;
@@ -93,7 +115,11 @@ Shader "CombatBackgroundHQ"
 
 			float4 star_color(float x)
 			{
-				return tex2D(_StarColorTex, float2(x, 0));
+				float3 color = StarColorKeys[0];
+				[unroll]
+				for (int i = 1; i < StarColorKeyCount; ++i)
+					color = lerp(color, StarColorKeys[i], saturate((x - StarColorKeyU[i-1]) / (StarColorKeyU[i] - StarColorKeyU[i-1])));
+				return float4(color, 1.0);
 			}
 
 			float4 simple_star(float2 uv, float star_count, float brightness)
@@ -106,6 +132,9 @@ Shader "CombatBackgroundHQ"
 			float4 normal_star(float2 uv, float star_count, float brightness)
 			{
 				float4 data = star_data(uv, star_count, 0.05, _StarSizeMultiplier);
+
+				if (data.z >= 1.0) return float4(0,0,0,0);
+
 				float p = 0.1 * brightness * (1.0/abs(data.z) - 1.0);
 				return star_color(data.w)*p;
 			}
@@ -113,7 +142,7 @@ Shader "CombatBackgroundHQ"
 			float3 asteroid_data(float2 uv, float count, float minsize, float extrasize)
 			{
 				float2 cell = floor(uv * count);
-				float4 value = tex2D(_NoiseTex, cell*NoiseMapStep + count*1.5*NoiseMapStep);
+				float4 value = tex2D(_NoiseTex, cell*NoiseMapStep + count*1.5*NoiseMapStep + NoiseMapHalfStep);
 				float2 pos = frac(uv*count);
 				float2 center = value.xy;
 				float radius = minsize + value.z * extrasize;
@@ -179,20 +208,22 @@ Shader "CombatBackgroundHQ"
 			{
 				v2f o;
 				o.vertex = UnityObjectToClipPos(v.vertex);
-				o.texcoord = v.texcoord;
+				o.uv01 = float4(calculate_uv2(v.texcoord, 1.0), calculate_uv2(v.texcoord, 0.95));
+				o.uv23 = float4(calculate_uv2(v.texcoord, 0.9), calculate_uv2(v.texcoord, 0.8));
+				o.uv45 = float4(calculate_uv2(v.texcoord, 0.7), calculate_uv2(v.texcoord, 0.6));
 				return o;
 			}
-			
+
 			fixed4 frag (v2f i) : SV_Target
 			{
 				fixed4 color;
 
-				fixed2 uv = calculate_uv2(i.texcoord, 1.0);
-				fixed2 uv2 = calculate_uv2(i.texcoord, 0.95);
-				fixed2 uv3 = calculate_uv2(i.texcoord, 0.9);
-				fixed2 uv4 = calculate_uv2(i.texcoord, 0.8);
-				fixed2 uv5 = calculate_uv2(i.texcoord, 0.7);
-				fixed2 uv6 = calculate_uv2(i.texcoord, 0.6);
+				float2 uv = i.uv01.xy;
+				float2 uv2 = i.uv01.zw;
+				float2 uv3 = i.uv23.xy;
+				float2 uv4 = i.uv23.zw;
+				float2 uv5 = i.uv45.xy;
+				float2 uv6 = i.uv45.zw;
 
 				fixed4 nebula = tex2D(_MainTex, uv6 * _MainTex_ST.xy);
 				color.r = dot(nebula, _NebulaR);

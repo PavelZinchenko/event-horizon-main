@@ -33,9 +33,11 @@ Shader "CombatBackground"
 				float2 texcoord : TEXCOORD0;
 			};
 
+			// xy = main layer, zw = detail layer. The vertex shader computes them in float:
+			// fixed or half coordinates make the stars blocky on mobile.
 			struct v2f {
 				float4 vertex  : SV_POSITION;
-				float2 texcoord : TEXCOORD0;
+				float4 uv : TEXCOORD0;
 			};
 
 			sampler2D _MainTex;
@@ -64,16 +66,16 @@ Shader "CombatBackground"
 			{
 				v2f o;
 				o.vertex = UnityObjectToClipPos(v.vertex);
-				o.texcoord = v.texcoord;
+				o.uv = float4(calculate_uv(v.texcoord, _Size, _Offset), calculate_uv(v.texcoord, _Size, _Offset * _DetailOffsetFactor));
 				return o;
 			}
-			
+
 			fixed4 frag (v2f i) : SV_Target
 			{
-				fixed2 uv_main = calculate_uv(i.texcoord, _Size, _Offset);
-				fixed2 uv_detail = calculate_uv(i.texcoord, _Size, _Offset * _DetailOffsetFactor);
+				float2 uv_main = i.uv.xy;
+				float2 uv_detail = i.uv.zw;
 
-				fixed3 nebula = tex2D(_MainTex, uv_main * _MainTex_ST).rgb;
+				fixed3 nebula = tex2D(_MainTex, uv_main * _MainTex_ST.xy).rgb;
 				fixed4 second = tex2D(_SecondTex, uv_main * _SecondTex_ST.xy) * _StarAlpha;
 				fixed4 detail = tex2D(_DetailTex, uv_detail * _DetailTex_ST.xy) * _StarAlpha;
 
