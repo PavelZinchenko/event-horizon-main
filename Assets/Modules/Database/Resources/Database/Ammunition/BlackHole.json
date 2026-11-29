@@ -2,7 +2,7 @@
   "ItemType": 25,
   "Id": 146,
   "Body": {
-    "Size": 4.0,
+    "Size": 10.0,
     "ParentVelocityEffect": 0.0,
     "Lifetime": 10.0,
     "Weight": 100.0,
@@ -14,7 +14,7 @@
       "Condition": 1,
       "EffectType": 5,
       "Size": 30.0,
-      "PowerMultiplier": 200.0
+      "PowerMultiplier": 30.0
     },
     {
       "Condition": 8,

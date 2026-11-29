@@ -2,6 +2,7 @@
   "ItemType": 27,
   "Id": 20,
   "Shape": 8,
-  "Size": 1.0,
-  "Margins": 0.5
+  "Size": 2.0,
+  "Margins": 0.2,
+  "Deformation": 0.4
 }

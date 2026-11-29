@@ -15,7 +15,8 @@ Shader "CombatBackgroundHQ"
 		_ExtraFlarePower("Extra flare power", Float) = 0.004
 		_NebulaR("NebulaRed", Vector) = (1,0,0,0)
 		_NebulaG("NebulaGreen", Vector) = (0,1,0,0)
-		_NebulaB("NebulaBlue", Vector) = (0,0,1,0)	}
+		_NebulaB("NebulaBlue", Vector) = (0,0,1,0)
+	}
 	
 	SubShader 
 	{
@@ -27,8 +28,10 @@ Shader "CombatBackgroundHQ"
 			CGPROGRAM
 
 			#pragma vertex vert
-			#pragma fragment frag			
+			#pragma fragment frag
+			#pragma multi_compile_fragment _ BLACK_HOLE_LENS
 			#include "UnityCG.cginc"
+			#include "BlackHoleLens.cginc"
 
 			struct appdata_t {
 				float4 vertex : POSITION;
@@ -196,6 +199,12 @@ Shader "CombatBackgroundHQ"
 				return uv_new * _WorldToUv * scale;
 			}
 
+			// The layer coordinates per world unit: calculate_uv2 is affine in uv.
+			float layer_scale(float scale)
+			{
+				return lerp(1.0/_Size.y, _WorldToUv, scale) * scale;
+			}
+
 			float2 calculate_uv2(float2 uv, float scale)
 			{
 				float factor = lerp(1.0/_Size.y, _WorldToUv, scale);
@@ -224,6 +233,17 @@ Shader "CombatBackgroundHQ"
 				float2 uv4 = i.uv23.zw;
 				float2 uv5 = i.uv45.xy;
 				float2 uv6 = i.uv45.zw;
+
+#if defined(BLACK_HOLE_LENS)
+				// Layer 1.0 is the world point times _WorldToUv.
+				float2 lens = black_hole_lens(uv / _WorldToUv);
+				uv += lens * layer_scale(1.0);
+				uv2 += lens * layer_scale(0.95);
+				uv3 += lens * layer_scale(0.9);
+				uv4 += lens * layer_scale(0.8);
+				uv5 += lens * layer_scale(0.7);
+				uv6 += lens * layer_scale(0.6);
+#endif
 
 				fixed4 nebula = tex2D(_MainTex, uv6 * _MainTex_ST.xy);
 				color.r = dot(nebula, _NebulaR);

@@ -26,7 +26,7 @@ The record also has the [common fields](index.md#common-fields). What each field
 | `Image` | image (`Ammunition`) | | Sprite of the bullet, or texture of a beam or wave. |
 | `Size` | float | 0.01…100 | Sprite scale, or line thickness of a beam. The ammunition `Body.Size` scales the whole object on top of it. |
 | `Margins` | float | 0…1 | Shape-specific: engine offset, beam end length, minimum scale, or arc gap. |
-| `Deformation` | float | −100…100 | `Wave` only: how much the arc grows over the bullet's life. |
+| `Deformation` | float | −100…100 | `Wave`: how much the arc grows over the bullet's life. `BlackHole` (core battles only): the lens strength. |
 | `MainColor` | color | white | Color of the body. |
 | `MainColorMode` | enum [ColorMode](enums.md#colormode) | `TakeFromOwner` | How `MainColor` combines with the bullet color. The default shows the bullet color and ignores `MainColor`. |
 | `SecondColor` | color | white | Color of the engine glow, the trail, and the harpoon rope. |
@@ -47,6 +47,8 @@ The bullet color is the ammunition `Body.Color`, or the trigger color for a spaw
 | `LightningBolt`, `EnergyBeam` | `Lightning`, `EnergyBeam` | line texture | line thickness | | same |
 | `Wave` | `Arc` | line texture | | Gap of the arc: it spans 180° × (1 − `Margins`) ([ArcView.cs:21](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/View/ArcView.cs#L21)) | same |
 | `BlackHole` | `WormHole` | | particle scale | | [ParticleSystemInitializer.cs](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Helpers/ParticleSystemInitializer.cs) |
+
+The core battle draws `BlackHole` with its own `Bullets/BlackHole` prefab, and reads the fields differently ([core_weapons.md](../../../Assets/ModulesShared/docs/combat_simulator/core_weapons.md), step 6f-e). `Size` is the lens radius, `Deformation` the lens strength, and `Margins` the collider and horizon radius, each per unit of ammunition `Body.Size`. A `Size` of 0.01 or a `Deformation` or `Margins` of 0 keeps the default: the prefab's lens values and the legacy collider radius 0.2. Legacy ignores `Margins` and `Deformation` and keeps the collider at 0.2, so a `Margins` other than 0.2 makes the two simulators disagree on contact size.
 | `CircularSaw` | `CircularSaw` | sprite | | | [CircularSawView.cs:28](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/View/CircularSawView.cs#L28) |
 
 `Wave` passes `Deformation` as the growth rate: the arc scales to `1 + Deformation × (1 − life)`, so it grows as the bullet ages. `SecondColor` applies only to projectile-type prefabs that have an engine, a trail, or a rope.

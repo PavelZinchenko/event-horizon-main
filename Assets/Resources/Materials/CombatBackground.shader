@@ -25,8 +25,10 @@ Shader "CombatBackground"
 			CGPROGRAM
 
 			#pragma vertex vert
-			#pragma fragment frag			
+			#pragma fragment frag
+			#pragma multi_compile_fragment _ BLACK_HOLE_LENS
 			#include "UnityCG.cginc"
+			#include "BlackHoleLens.cginc"
 
 			struct appdata_t {
 				float4 vertex : POSITION;
@@ -74,6 +76,13 @@ Shader "CombatBackground"
 			{
 				float2 uv_main = i.uv.xy;
 				float2 uv_detail = i.uv.zw;
+
+#if defined(BLACK_HOLE_LENS)
+				// The main layer is the world point times _WorldToUv; both layers have that scale.
+				float2 lens = black_hole_lens(uv_main / _WorldToUv) * _WorldToUv;
+				uv_main += lens;
+				uv_detail += lens;
+#endif
 
 				fixed3 nebula = tex2D(_MainTex, uv_main * _MainTex_ST.xy).rgb;
 				fixed4 second = tex2D(_SecondTex, uv_main * _SecondTex_ST.xy) * _StarAlpha;
