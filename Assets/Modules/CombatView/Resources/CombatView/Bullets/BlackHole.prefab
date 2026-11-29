@@ -81,6 +81,8 @@ MonoBehaviour:
   _colorMode: 0
   _lensRadius: 2
   _lensStrength: 0.4
+  _devourTime: 0.2
+  _collapseTime: 0.2
 --- !u!1 &1101000000000000002
 GameObject:
   m_ObjectHideFlags: 0

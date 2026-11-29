@@ -2,7 +2,7 @@
   "ItemType": 25,
   "Id": 146,
   "Body": {
-    "Size": 10.0,
+    "Size": 4.0,
     "ParentVelocityEffect": 0.0,
     "Lifetime": 10.0,
     "Weight": 100.0,
@@ -23,13 +23,6 @@
       "Size": 10.0,
       "Lifetime": 0.5,
       "Cooldown": 2.0
-    },
-    {
-      "Condition": 2,
-      "EffectType": 4,
-      "VisualEffect": 2,
-      "Size": 5.0,
-      "Lifetime": 1.0
     }
   ],
   "ImpactType": 1,
