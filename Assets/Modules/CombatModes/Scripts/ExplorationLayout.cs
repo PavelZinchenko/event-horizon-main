@@ -131,7 +131,7 @@ namespace CombatModes
         public float RammingDamageMultiplier { get; }
     }
 
-    // What the game gives the layout generator (TODO/exploration_mode.md, "Layout").
+    // What the game gives the layout generator (docs/combat_modes.md, "Exploration").
     public sealed class ExplorationLayoutInput
     {
         public const float DefaultStartClearance = 75f;
@@ -258,9 +258,9 @@ namespace CombatModes
         public long RespawnDelayTicks { get; }
     }
 
-    // The placed exploration level (new combat simulator, phase 3, step 5; TODO/exploration_mode.md). A pure function of
-    // the input: the game decides what is on the level, the layout decides where. Each part draws from its own random
-    // streams, so a change in one part does not move the others.
+    // The placed exploration level (docs/combat_modes.md, "Exploration"). A pure function of the input: the game decides
+    // what is on the level, the layout decides where. Each part draws from its own random streams, so a change in one
+    // part does not move the others.
     public sealed class ExplorationLayout
     {
         // Any change to the output for the same input increases it (Main's completion state, phase 3, step 6).

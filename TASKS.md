@@ -38,3 +38,4 @@
 - [ ] Core tractor beam redesign: a breakable rope that reels the target in; old simulator keeps the pull beam (needs owner decisions: physical or one-sided pull, break rule)
 - [ ] After the new combat simulator is done: convert mod obsolete ammunition with `AmmunitionConverter` as a migration step (`TODO/battle_simulator_ammo_mapping.md`, E5)
 - [ ] After PR #599 merges: give the gravity bomb its own `UnitClass.GravityField` (D14)
+- [In Progress] Move TODO rules into the docs; remove TODO links (shared simulator, Event Horizon, Frontier) and shared simulator development tags (`TODO/combat_simulator_comment_cleanup.md`)

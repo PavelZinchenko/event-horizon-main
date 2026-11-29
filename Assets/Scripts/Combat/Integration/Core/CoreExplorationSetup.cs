@@ -59,7 +59,7 @@ namespace Combat.Integration.Core
 
             var content = new CoreExplorationContent(exploration, mapper);
             var layout = ExplorationLayout.Generate(CreateLayoutInput(exploration, database, content.RandomShipCount));
-            // player_lives.md: Main has no respawn; the battle ends 250 ticks after the death (legacy 5 s), with no question.
+            // Main has no respawn; the battle ends 250 ticks after the death (legacy 5 s), with no question.
             var lives = new LivesSetup(0, PlayerOutDelayTicks, SpawnPlacement.At(layout.Start, layout.StartAngle));
             var rules = new ExplorationRules(layout, content, PlayerUnit, lives, completedObjectives,
                 dockingBrakeRate: DockingBrakeRate, dockingBrakeThrottle: DockingBrakeThrottle);

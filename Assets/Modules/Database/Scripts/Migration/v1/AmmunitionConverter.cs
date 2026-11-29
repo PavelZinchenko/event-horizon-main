@@ -5,12 +5,12 @@ using DatabaseMigration.v1.Serializable;
 
 namespace DatabaseMigration.v1
 {
-    // Converts obsolete ammunition (AmmunitionObsolete) to the new format (battle simulator phase 4, step 4c, decision D2).
-    // The rules follow TODO/battle_simulator_ammo_mapping.md; comments name its rows (G*, E*, V*, S1).
-    // The class reads no files, so a later migration step can call it.
+    // Converts obsolete ammunition (AmmunitionObsolete) to the new format. The rules are in
+    // docs/database/schema/AmmunitionObsolete.md, "Conversion". The class reads no files, so a later migration step can
+    // call it.
     //
-    // One instance converts a whole database: call Convert in obsolete-ID order. A converted record keeps its obsolete ID
-    // (D3). Child area bullets and the BulletPrefab and VisualEffect records take the next free ID of their table when they
+    // One instance converts a whole database: call Convert in obsolete-ID order. A converted record keeps its obsolete
+    // ID. Child area bullets and the BulletPrefab and VisualEffect records take the next free ID of their table when they
     // are first needed, so the same input in the same order gives the same output.
     public sealed class AmmunitionConverter
     {
@@ -103,7 +103,7 @@ namespace DatabaseMigration.v1
             return body;
         }
 
-        // Legacy flight time of a moving bullet is range / speed; the new factory does the same when Lifetime is 0 (G6).
+        // The new factory flies a moving bullet for range / speed when Lifetime is 0; legacy homing flew 1.2 × that.
         // Beams keep the value: the beam lifetime also sets the flash time and the start cost.
         private static float GetLifetime(AmmunitionObsoleteSerializable item)
         {
@@ -118,7 +118,7 @@ namespace DatabaseMigration.v1
             if (IsBeam(type))
             {
                 controller.Type = BulletControllerType.Beam;
-                if (StickToTarget(type)) controller.TrackingAngle = 60f; // G3
+                if (StickToTarget(type)) controller.TrackingAngle = 60f;
             }
             else if (IsHoming(type))
             {
@@ -126,7 +126,7 @@ namespace DatabaseMigration.v1
             }
             else if (type == AmmunitionClassObsolete.UnguidedRocket)
             {
-                controller.Type = BulletControllerType.Rocket; // G8
+                controller.Type = BulletControllerType.Rocket;
             }
             else if (type == AmmunitionClassObsolete.Aura)
             {
@@ -157,7 +157,8 @@ namespace DatabaseMigration.v1
             if (type == AmmunitionClassObsolete.EnergySiphon)
                 Add(effects, ImpactEffectType.DrainEnergy, DamageType.Impact, Mul(4m, item.EnergyCost));
 
-            // StrikeAction: push = bullet velocity × weight, plus impact damage of the same size (G2, difference 1).
+            // StrikeAction: push = bullet velocity × weight, plus impact damage of the same size. Legacy used the bullet's
+            // world speed for the damage.
             if (HasDirectImpulse(type) && item.Impulse > 0)
             {
                 var strike = Mul(item.Velocity, item.Impulse);
@@ -177,7 +178,7 @@ namespace DatabaseMigration.v1
                 Add(effects, ImpactEffectType.SlowDown, DamageType.Impact, item.LifeTime);
 
             if (type == AmmunitionClassObsolete.Singularity)
-                Add(effects, ImpactEffectType.Roll, DamageType.Impact, item.LifeTime); // G5
+                Add(effects, ImpactEffectType.Roll, DamageType.Impact, item.LifeTime);
         }
 
         private void AddTriggers(AmmunitionObsoleteSerializable item, LegacyPrefab prefab, string name,
@@ -273,8 +274,8 @@ namespace DatabaseMigration.v1
             return ConvertRecord(fragment, _nextAmmunitionId++, name + "_Fragment", null);
         }
 
-        // G7: a legacy area object becomes a child area bullet without a prefab. Values follow SpaceObjectFactory; the
-        // falloff effects follow ApplyExplosionDamageAction (E6). Push = radius × the parent bullet's weight.
+        // A legacy area object becomes a child area bullet without a prefab. Values follow SpaceObjectFactory; the
+        // falloff effects follow ApplyExplosionDamageAction. Push = radius × the parent bullet's weight.
         private AmmunitionSerializable CreateArea(AmmunitionObsoleteSerializable parent, AreaKind kind, string name)
         {
             var radius = parent.AreaOfEffect;
@@ -341,7 +342,7 @@ namespace DatabaseMigration.v1
 
                 case AreaKind.Web:
                     // Legacy slows with a Unity drag field of 0.5 × radius. SlowDown divides by √(target weight), so the
-                    // owner doubled it (2026-10-31): equal to legacy at weight 4, the median build weighs 2.9.
+                    // power is doubled: equal to legacy at weight 4, the median build weighs 2.9.
                     area.Body.Lifetime = parent.LifeTime;
                     area.ImpactType = BulletImpactType.DamageOverTime;
                     Add(effects, ImpactEffectType.Damage, parent.DamageType, parent.Damage);
@@ -514,7 +515,7 @@ namespace DatabaseMigration.v1
         {
             switch (type)
             {
-                // No built-in record uses these; mods keep the old simulator (mapping table, Scope).
+                // No built-in record used these; mods keep the old simulator.
                 case AmmunitionClassObsolete.Carrier:
                 case AmmunitionClassObsolete.HomingCarrier:
                 case AmmunitionClassObsolete.HomingTorpedo:
@@ -641,7 +642,7 @@ namespace DatabaseMigration.v1
 
         #endregion
 
-        #region New records (mapping table, "New records")
+        #region New records
 
         private enum AreaKind
         {
@@ -806,8 +807,8 @@ namespace DatabaseMigration.v1
             return new PrefabSpec { Name = name, Shape = shape, Image = image, Size = size, Margins = margins };
         }
 
-        // "Hit radius" table. New radius: 0.25 for Projectile and Rocket, 0.5 for Mine and the area prefab. A box hit
-        // shape becomes a circle with half the box height (V2). Prefab size = legacy view scale / k.
+        // The "Hit radius" table. New radius: 0.25 for Projectile and Rocket, 0.5 for Mine and the area prefab. A box hit
+        // shape becomes a circle with half the box height. Prefab size = legacy view scale / k.
         private static readonly Dictionary<string, LegacyPrefab> Prefabs = new Dictionary<string, LegacyPrefab>
         {
             ["Plasma2"] = new LegacyPrefab { K = 0.4m, New = Projectile("LegacyPlasma2", "plasma2", 2.5f) },

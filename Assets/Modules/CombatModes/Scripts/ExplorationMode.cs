@@ -29,9 +29,9 @@ namespace CombatModes
         Destroyed = 2,
     }
 
-    // The runtime of an exploration level (new combat simulator, phase 3, step 5; TODO/exploration_mode.md): the
-    // spawners activate near the player and vanish far from it, the player docks at the objectives, and the battle ends
-    // when every objective is complete, on exit, or when the player is out of lives. It uses only the mode API.
+    // The runtime of an exploration level (docs/combat_modes.md, "Exploration"): the spawners activate near the player
+    // and vanish far from it, the player docks at the objectives, and the battle ends when every objective is complete,
+    // on exit, or when the player is out of lives. It uses only the mode API.
     //
     // BeginTick: the commands, the lives, the start (tick 0), the spawners, then the docking. EndTick: the lives, the
     // unit transitions of the spawners, then the result. The battle continues after the result (ContinueAfterResult),

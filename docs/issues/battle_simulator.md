@@ -66,7 +66,7 @@ The analysis was done by reading the code on 2026-10-11. No issue was reproduced
 
 **Direction.** Decide whether the default database and supported mods still need each legacy path. Convert data with a migration where possible, then delete the old path.
 
-**Decision (2026-10-16).** Legacy ammunition: convert, then delete. Legacy AI and worm tail V1: keep, because mods use them. Details: [step 7 of the refactoring plan](../../TODO/battle_simulator_investigation.md#step-7-legacy-content-audit).
+**Decision (2026-10-16).** Legacy ammunition: convert, then delete. Legacy AI and worm tail V1: keep, because mods use them. Conversion rules: [AmmunitionObsolete: Conversion](../database/schema/AmmunitionObsolete.md#conversion).
 
 ### B5. Dead and unreachable code
 
@@ -123,7 +123,7 @@ The analysis was done by reading the code on 2026-10-11. No issue was reproduced
 
 **Effect.** Copies can drift. Each new wrap fix copies the code again. Pairs that include the player are not affected, because `CheckBounds` keeps every unit within half an area of the player.
 
-**Direction.** Owner decision (2026-10-17): do not require deduplication in #600. Handle it in the refactoring: one minimum-image helper (shortest vector on the torus) on the scene, used by all distance and direction code. See [step 5 of the refactoring plan](../../TODO/battle_simulator_investigation.md#step-5-physics-requirements).
+**Direction.** Owner decision (2026-10-17): do not require deduplication in #600. Handle it in the refactoring: one minimum-image helper (shortest vector on the torus) on the scene, used by all distance and direction code. The new combat core has one: `Torus.Delta`.
 
 ## Defects
 
@@ -290,7 +290,7 @@ Do this after PR #599 merges.
 - A ship with a jammer installed after a stealth device stays a high-priority target while it is invisible.
 - A ship with a brake installed after a warp drive decelerates during warp, so it warps a shorter distance. An accelerator installed after the warp drive can thrust during warp.
 
-**Fix.** Give conflicting values an explicit priority: `None` beats `High` for target priority, and warp locks beat throttle and deceleration changes. See [battle simulator investigation](../../TODO/battle_simulator_investigation.md), step 1.2.
+**Fix.** Give conflicting values an explicit priority: `None` beats `High` for target priority, and warp locks beat throttle and deceleration changes. Stat values (velocity, turn rate, deceleration, resistances) stack in a fixed order: add, then multiply, then clamp. All modifiers are evaluated at one point in the step, after the systems decide their state.
 
 ### D18. A time machine undoes the ship's own detonation — question
 

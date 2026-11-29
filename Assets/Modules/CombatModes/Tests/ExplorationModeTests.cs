@@ -9,8 +9,8 @@ using NUnit.Framework;
 
 namespace CombatModes.Tests
 {
-    // Main's exploration mode (new combat simulator, phase 3, step 5; TODO/exploration_mode.md): the layout generator
-    // and the runtime, on the mode API with no core change. Moved out of ModulesShared (Frontier's TODO/other_modes.md, X1).
+    // Main's exploration mode (docs/combat_modes.md, "Exploration"): the layout generator and the runtime, on the mode
+    // API with no core change. Each game has its own copy of the mode; Frontier's is in Frontier's CombatModes.
     public class ExplorationModeTests
     {
         private const float World = 1000f;

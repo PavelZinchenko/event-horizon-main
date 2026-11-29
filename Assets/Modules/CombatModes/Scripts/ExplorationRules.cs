@@ -14,14 +14,14 @@ namespace CombatModes
         ShipDefinition CreateShip(ExplorationShipRole role, long contentKey, int ordinal);
     }
 
-    // The rules of an exploration level (new combat simulator, phase 3, step 5; TODO/exploration_mode.md). The setup has
-    // the player's unit (side 0) and the layout's zones and asteroids; the mode adds every other unit.
+    // The rules of an exploration level (docs/combat_modes.md, "Exploration"). The setup has the player's unit (side 0)
+    // and the layout's zones and asteroids; the mode adds every other unit.
     public sealed class ExplorationRules : IBattleRules
     {
         public const float DefaultActivationDistance = 75f;
         public const float DefaultVanishDistance = 100f;
 
-        // exploration_objects.md: the legacy merchant docks below a gap of 3 and undocks above 3.6.
+        // The legacy merchant docks below a gap of 3 and undocks above 3.6.
         public const float DefaultDockingReleaseMargin = 0.6f;
 
         // The docking brake (owner, 2026-11-19): Frontier's legacy DockingSystem slows a docked player with a throttle below
@@ -72,7 +72,7 @@ namespace CombatModes
         public UnitId Player { get; }
 
         // Frontier: 3 lives (100 with UnlimitedRespawn), 250 ticks, at the last pose, asking unless lives cannot be
-        // bought. Main: 0 lives, 250 ticks, no question (player_lives.md).
+        // bought. Main: 0 lives, 250 ticks, no question.
         public LivesSetup PlayerLives { get; }
 
         // By objective ID.

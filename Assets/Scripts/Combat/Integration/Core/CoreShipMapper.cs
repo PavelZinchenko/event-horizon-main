@@ -17,9 +17,9 @@ using Services.Resources;
 
 namespace Combat.Integration.Core
 {
-    // Maps a ship build to a core ship definition (phase 4, step 3a; rules in TODO/battle_simulator_phase4.md,
-    // "Ship mapping (3a)"). The device index is the legacy system index (ShipFactory.CreateShip), so key bindings and
-    // the AI read the same order. Parts the core cannot run become inert devices (D1).
+    // Maps a ship build to a core ship definition (rules in ModulesShared docs/combat_simulator/unity_integration.md,
+    // "Ships and pilots"). The device index is the legacy system index (ShipFactory.CreateShip), so key bindings and
+    // the AI read the same order. Parts the core cannot run become inert devices.
     public sealed class CoreShipMapper : ICoreLookSource
     {
         public CoreShipMapper(IDatabase database, IResourceLocator resourceLocator)

@@ -16,6 +16,7 @@ Event Horizon is a Unity-based 2D space exploration and combat game with modular
 - [Application layer](docs/application_layer.md) - `Assets/Scripts/`: composition root, game states, domain, UI, live vs. dead legacy code. Refactoring backlog: [issues](docs/issues/application_layer.md).
 - [GitHub issue handling](.issues/README.md) - Required workflow for syncing, analyzing, and responding to GitHub issues. Store local issue notes in `.issues/` and never modify GitHub issues without explicit user approval.
 - [GitHub pull request handling](.pull_requests/README.md) - Follow the active pull request sync workflow and local file format.
+- `TODO/` holds temporary development documents: code comments and docs never link them (only `TASKS.md` does).
 
 ## Keeping this file small
 

@@ -12,10 +12,10 @@ using GameDatabase.Enums;
 using UnityEngine;
 using Component = GameDatabase.DataModel.Component;
 
-// The phase 5 coverage report (step 1, TODO/battle_simulator_phase5.md): one row per built-in component, ship device,
-// satellite build and ship. A row is supported, inert (pending) or deferred. A row lists every reason its parts give;
-// a weapon gives only its first reason, as in the mapper. A reason is deferred when DeferredListPath names it, so the
-// tool and the release notes read one list. The phase completes when no row is inert.
+// The core coverage report: one row per built-in component, ship device, satellite build and ship. A row is supported,
+// inert (pending) or deferred. A row lists every reason its parts give; a weapon gives only its first reason, as in
+// the mapper. A reason is deferred when DeferredListPath names it, so the tool and the release notes read one list. The
+// phase completes when no row is inert.
 // Rows are records, not builds: a component maps alone, with the modifiers of its own data and no ship bonuses.
 // Ship stats give no reason (phase 5, step 13): the mapper passes armor repair, flat RammingDamage reaches the core
 // through the legacy RammingDamageMultiplier, DroneRangeModifier through the bay Range, and EngineEnergyConsumption

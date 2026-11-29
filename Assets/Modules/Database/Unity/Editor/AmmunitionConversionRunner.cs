@@ -21,7 +21,7 @@ namespace GameDatabase.Editor
         private const string DatabaseFolder = "Assets/Modules/Database/Resources/Database";
         private const string AmmunitionFolder = DatabaseFolder + "/Ammunition";
 
-        // Images that the new records need in the folders the ResourceLocator reads (mapping table, V1).
+        // Images that the new records need in the folders the ResourceLocator reads.
         private static readonly (string From, string To)[] ImageCopies =
         {
             ("Assets/Resources/Textures/ball.png", "Assets/Resources/Textures/Bullets/ball_soft.png"),
