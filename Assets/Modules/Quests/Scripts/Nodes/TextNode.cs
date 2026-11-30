@@ -70,7 +70,7 @@ namespace Domain.Quests
                 var transition = _transitionList[data.Id];
                 if (!transition.Requirements.IsMet)
                 {
-                    UnityEngine.Debug.LogError("TextNode: Requirements are not met - " + transition.Requirements.GetType().Name);
+                    GameDiagnostics.Trace.LogError("TextNode: Requirements are not met - " + transition.Requirements.GetType().Name);
                     target = this;
                     return false;
                 }

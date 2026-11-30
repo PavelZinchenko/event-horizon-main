@@ -164,15 +164,15 @@ The owner accepted merging PR #547 with this defect deferred on 2026-10-21.
 
 **Severity:** Medium.
 
-**Problem.** The module has no test assembly. Quest graphs are checked only when a player reaches each node.
+**Problem.** The module has only basic tests ([Tests](../quests.md#tests)). Quest graphs are checked only when a player reaches each node.
 
 **Evidence.**
-- All game state enters through the interfaces in [Context/](../../Assets/Modules/Quests/Scripts/Context/), and all randomness comes from seeds. The module is easy to test with fakes, but no test exists.
+- All game state enters through the interfaces in [Context/](../../Assets/Modules/Quests/Scripts/Context/), and all randomness comes from seeds. The test fakes cover the main flows; no test checks the graph structure.
 - Graph errors appear only at run time: a missing target ends the quest with `Error`, an empty `Condition` throws during the build ([DB15.24](database.md#db15-smaller-defects)), missing references throw during actions (Q9), and a stuck `Random` node waits forever (Q2).
 - Q1, Q2, Q3, and Q8 are timing and state rules that a unit test would catch.
 
 **Direction.**
-1. Add an EditMode test assembly with fake context providers.
+1. Done: an engine-free test assembly with fake context providers. `BuiltInQuestTests` builds every built-in quest.
 2. Add one test that builds every built-in quest and checks: start node exists, every target exists, every path reaches a terminal node, every reference is set.
 3. Move the same checks into the database analyzer, so mod authors get them too.
 

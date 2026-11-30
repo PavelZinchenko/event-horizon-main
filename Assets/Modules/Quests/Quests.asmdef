@@ -3,10 +3,8 @@
     "rootNamespace": "",
     "references": [
         "Localization.Abstractions",
-        "Zenject",
         "CommonComponents",
         "Database",
-        "Localization",
         "Diagnostics",
         "Utilites"
     ],
@@ -18,5 +16,5 @@
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],
-    "noEngineReferences": false
+    "noEngineReferences": true
 }

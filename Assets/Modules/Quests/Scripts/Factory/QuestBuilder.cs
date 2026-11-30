@@ -29,7 +29,7 @@ namespace Domain.Quests
 
             if (nodes.Count == 0)
             {
-                UnityEngine.Debug.LogException(new ArgumentException("QuestBuilder: quest has no nodes - " + _model.Id));
+                GameDiagnostics.Trace.LogException(new ArgumentException("QuestBuilder: quest has no nodes - " + _model.Id));
                 return null;
             }
 

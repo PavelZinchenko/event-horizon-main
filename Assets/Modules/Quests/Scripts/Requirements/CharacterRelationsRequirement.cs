@@ -1,6 +1,5 @@
 ﻿using GameDatabase.DataModel;
 using Services.Localization;
-using UnityEngine.Assertions;
 
 namespace Domain.Quests
 {
@@ -14,7 +13,7 @@ namespace Domain.Quests
                 else if (minValue == 0) minValue = int.MinValue;
             }
 
-            Assert.IsTrue(minValue <= maxValue);
+            if (minValue > maxValue) GameDiagnostics.Debug.LogError($"CharacterRelationsRequirement: min {minValue} > max {maxValue}");
 
             _minValue = minValue;
             _maxValue = maxValue;

@@ -4,11 +4,10 @@ using System.Linq;
 using GameDatabase;
 using GameDatabase.DataModel;
 using GameDatabase.Enums;
-using Zenject;
 
 namespace Domain.Quests
 {
-	public class QuestManager : IQuestManager, IInitializable, IDisposable, ITickable
+	public class QuestManager : IQuestManager, IDisposable
 	{
 	    public QuestManager(
             IDatabase database,
@@ -61,9 +60,8 @@ namespace Domain.Quests
                 if (--counter == 0)
                 {
                     var currentQuest = _recentlyUpdatedQuests.Last();
-                    UnityEngine.Debug.LogException(new InvalidOperationException(
+                    GameDiagnostics.Trace.LogException(new InvalidOperationException(
                         "QuestManager - infinite loop. Quest:" + currentQuest.Id + " Node:" + currentQuest.NodeId));
-                    UnityEngine.Debug.Break();
                     break;
                 }
 
@@ -135,19 +133,19 @@ namespace Domain.Quests
 
 	        if (questModel.StartCondition != StartCondition.Manual)
 	        {
-	            UnityEngine.Debug.LogException(new ArgumentException("QuestManager.StartQuest: Wrong start condition - " + questModel.StartCondition));
+	            GameDiagnostics.Trace.LogException(new ArgumentException("QuestManager.StartQuest: Wrong start condition - " + questModel.StartCondition));
 	            return;
 	        }
 
             if (!questModel.CanBeStarted(_context.QuestDataStorage, starId))
 	        {
-	            UnityEngine.Debug.LogError(new ArgumentException("QuestManager.StartQuest: Quest can't be started - " + questModel.Id.Value));
+	            GameDiagnostics.Trace.LogError("QuestManager.StartQuest: Quest can't be started - " + questModel.Id.Value);
                 return;
 	        }
 
 	        if (!_requirementsFactory.CreateForQuest(questModel.Requirement, seed).CanStart(starId, seed))
 	        {
-	            UnityEngine.Debug.LogError(new ArgumentException("QuestManager.StartQuest: Requirements are not met - " + questModel.Id.Value));
+	            GameDiagnostics.Trace.LogError("QuestManager.StartQuest: Requirements are not met - " + questModel.Id.Value);
 	            return;
 	        }
 
@@ -158,11 +156,11 @@ namespace Domain.Quests
 	    {
 			if (quest == null)
 	        {
-	            //UnityEngine.Debug.LogException(new ArgumentException("QuestManager: quest is null"));
+	            //GameDiagnostics.Trace.LogException(new ArgumentException("QuestManager: quest is null"));
                 return;
 	        }
 
-	        UnityEngine.Debug.Log("new quest: " + quest.Model.Name);
+	        GameDiagnostics.Trace.Log("new quest: " + quest.Model.Name);
 
 	        _quests.Add(quest);
 
@@ -253,7 +251,7 @@ namespace Domain.Quests
 	                break;
                 case QuestStatus.Error:
                 default:
-                    UnityEngine.Debug.LogException(new InvalidOperationException("QuestManager: Error has occured - " + quest.Model.Name));
+                    GameDiagnostics.Trace.LogException(new InvalidOperationException("QuestManager: Error has occured - " + quest.Model.Name));
                     _context.QuestDataStorage.SetQuestCancelled(quest.Id, quest.StarId);
                     break;
             }

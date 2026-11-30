@@ -124,7 +124,8 @@ namespace Installers
             Container.Bind<QuestFactory>().AsSingle();
             Container.Bind<RequirementsFactory>().AsSingle();
 
-            Container.BindInterfacesTo<QuestManager>().AsSingle().NonLazy();
+            Container.Bind(typeof(IQuestManager), typeof(QuestManager)).To<QuestManager>().AsSingle();
+            Container.BindInterfacesTo<QuestManagerDriver>().AsSingle().NonLazy();
 
             Container.BindSignal<QuestListChangedSignal>();
             Container.BindTrigger<QuestListChangedSignal.Trigger>();

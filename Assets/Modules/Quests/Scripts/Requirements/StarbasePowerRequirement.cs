@@ -1,5 +1,4 @@
 ﻿using Services.Localization;
-using UnityEngine.Assertions;
 
 namespace Domain.Quests
 {
@@ -10,7 +9,7 @@ namespace Domain.Quests
             if (maxValue == 0 && minValue > 0)
                 maxValue = int.MaxValue;
 
-            Assert.IsTrue(minValue <= maxValue);
+            if (minValue > maxValue) GameDiagnostics.Debug.LogError($"StarbasePowerRequirement: min {minValue} > max {maxValue}");
 
             _minValue = minValue;
             _maxValue = maxValue;

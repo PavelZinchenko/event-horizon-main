@@ -1,0 +1,25 @@
+{
+    "name": "Quests.Tests",
+    "rootNamespace": "Quests.Tests",
+    "references": [
+        "Quests",
+        "Database",
+        "CommonComponents",
+        "Diagnostics",
+        "Utilites",
+        "Localization.Abstractions"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": []
+}

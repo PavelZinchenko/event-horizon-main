@@ -6,7 +6,6 @@ using GameDatabase;
 using GameDatabase.DataModel;
 using GameDatabase.Enums;
 using GameDatabase.Extensions;
-using UnityEngine;
 
 namespace Domain.Quests
 {
@@ -110,7 +109,7 @@ namespace Domain.Quests
 
         public IEnumerable<LootItem> Create(LootContent_SomeMoney content)
         {
-            var level = UnityEngine.Mathf.Max((int)(_questInfo.Level * content.ValueRatio), 1);
+            var level = Utilites.MathEx.Max((int)(_questInfo.Level * content.ValueRatio), 1);
             yield return _lootItemFactory.CreateRandomMoney(level, _random);
         }
 
@@ -251,7 +250,7 @@ namespace Domain.Quests
         public INodeRequirements Get(Requirement requirement, QuestInfo context)
         {
             if (requirement.Type == RequirementType.Empty) return EmptyRequirements.Instance;
-            Debug.LogError($"{_message}");
+            GameDiagnostics.Trace.LogError(_message);
             return EmptyRequirements.Instance;
         }
 

@@ -1,21 +1,23 @@
 ﻿using System;
 using GameDatabase;
 using GameDatabase.DataModel;
-using Zenject;
 
 namespace Domain.Quests
 {
     public class QuestFactory
     {
-        [Inject] private readonly IDatabase _database;
-        [Inject] private readonly IQuestBuilderContext _questBuilderContext;
+        public QuestFactory(IDatabase database, IQuestBuilderContext questBuilderContext)
+        {
+            _database = database;
+            _questBuilderContext = questBuilderContext;
+        }
 
         public Quest Create(QuestProgress progress)
         {
             var data = _database.GetQuest(progress.QuestId);
             if (data == null)
             {
-                UnityEngine.Debug.LogException(new ArgumentException("QuestFactory: quest not found - " + progress.QuestId));
+                GameDiagnostics.Trace.LogException(new ArgumentException("QuestFactory: quest not found - " + progress.QuestId));
                 return null;
             }
 
@@ -29,5 +31,8 @@ namespace Domain.Quests
             var builder = new QuestBuilder(data, starId, seed, _questBuilderContext);
             return builder.Build();
         }
+
+        private readonly IDatabase _database;
+        private readonly IQuestBuilderContext _questBuilderContext;
     }
 }

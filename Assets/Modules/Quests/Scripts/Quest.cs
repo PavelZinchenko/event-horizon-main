@@ -90,7 +90,7 @@ namespace Domain.Quests
 
                 if (--counter <= 0)
                 {
-                    UnityEngine.Debug.LogException(new InvalidOperationException("Quest - infinite loop"));
+                    GameDiagnostics.Trace.LogException(new InvalidOperationException("Quest - infinite loop"));
                     _activeNode = null;
                     break;
                 }

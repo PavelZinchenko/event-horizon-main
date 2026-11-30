@@ -4,7 +4,6 @@ using System.Linq;
 using GameDatabase;
 using GameDatabase.DataModel;
 using GameDiagnostics;
-using Assert = UnityEngine.Assertions.Assert;
 
 namespace Domain.Quests
 {
@@ -28,7 +27,7 @@ namespace Domain.Quests
     {
         public Key(QuestInfo questInfo, T item)
         {
-            Assert.IsNotNull(item);
+            if (item == null) GameDiagnostics.Debug.LogError("Key: item is null");
 
             StarId = questInfo.StarId;
             Seed = questInfo.Seed;

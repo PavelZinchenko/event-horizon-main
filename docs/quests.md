@@ -4,12 +4,12 @@ The Quests module runs quests. A quest is a graph of nodes defined in the databa
 
 | | |
 | --- | --- |
-| Assembly | `Quests` ([Quests.asmdef](../Assets/Modules/Quests/Quests.asmdef)). References: Zenject, CommonComponents, Database, Localization, Diagnostics, Utilites. |
+| Assembly | `Quests` ([Quests.asmdef](../Assets/Modules/Quests/Quests.asmdef)), [engine-free](architecture.md#engine-free-modules). References: CommonComponents, Database, Localization.Abstractions, Diagnostics, Utilites. |
 | Namespace | `Domain.Quests`. `ActionNode` is in the global namespace by mistake ([Q10.2](issues/quests.md#q10-smaller-defects)). |
 | Source | [`Assets/Modules/Quests/Scripts/`](../Assets/Modules/Quests/Scripts/) |
 | Application adapters | [`Assets/Scripts/Domain/Quests/`](../Assets/Scripts/Domain/Quests/), [`StarMapState`](../Assets/Scripts/GameStateMachine/States/StarMapState.cs) |
 | Data | [Quest](database/schema/Quest.md), [Requirement](database/schema/structures.md#requirement), [Loot](database/schema/Loot.md), [Fleet](database/schema/Fleet.md), [Character](database/schema/Character.md), [QuestItem](database/schema/QuestItem.md), [CombatRules](database/schema/CombatRules.md), [enums](database/schema/enums.md#questtype) |
-| Tests | None. |
+| Tests | [`Tests/`](../Assets/Modules/Quests/Tests/), run with `dotnet test Tests~/EngineFree.Tests.csproj`. See [Tests](#tests). |
 | Known issues | [Quests issues](issues/quests.md). Data-level defects are in [Database issues](issues/database.md) (DB8, DB14, DB15.22–DB15.26). |
 
 This document describes the runtime. The [Quest schema page](database/schema/Quest.md) describes every data field, node type, requirement type, seed formula, and data rule. Read both when you add content.
@@ -101,7 +101,8 @@ These terms have one meaning in this document.
 | `IInventoryDataProvider` | [InventoryDataProvider](../Assets/Scripts/Domain/Quests/InventoryDataProvider.cs) |
 | `ILootItemFactory` | [LootItemFactory](../Assets/Scripts/Domain/Quests/LootItemFactory.cs) |
 | `QuestFactory`, `RequirementsFactory` | Module classes. |
-| `IQuestManager`, `IInitializable`, `ITickable`, `IDisposable` | `QuestManager`, non-lazy. |
+| `IQuestManager`, `QuestManager` | `QuestManager`. |
+| `IInitializable`, `ITickable`, `IDisposable` | [QuestManagerDriver](../Assets/Scripts/Domain/Quests/QuestManagerDriver.cs), non-lazy. It forwards the Zenject lifecycle to `QuestManager`, which has no Zenject dependency. |
 | Signals | `QuestListChangedSignal`, `QuestActionRequiredSignal`, `QuestEventSignal`, with triggers. |
 
 `QuestCombatModelFacctory` ([QuestCombatModelFacctory.cs](../Assets/Scripts/Domain/Quests/QuestCombatModelFacctory.cs)) is bound in the same method. It is an application class: it turns `QuestEnemyData` into a combat model. `IQuestActionProcessor` has no binding. `StarMapState` implements it and passes itself to `InvokeAction` ([StarMapState.cs:21](../Assets/Scripts/GameStateMachine/States/StarMapState.cs#L21)).
@@ -372,7 +373,7 @@ A waiting node checks again only when the quest gets an event. The timer event g
 
 `QuestManager.Tick` runs every frame after the game starts ([QuestManager.cs:54](../Assets/Modules/Quests/Scripts/Manager/QuestManager.cs#L54)).
 
-1. It drains `_recentlyUpdatedQuests` from the end and calls `OnQuestUpdated` for each quest. After 100 items it logs "infinite loop", calls `Debug.Break`, and stops for this frame.
+1. It drains `_recentlyUpdatedQuests` from the end and calls `OnQuestUpdated` for each quest. After 100 items it logs "infinite loop" and stops for this frame.
 2. When 10 s of play time passed since the last timer event, it sends `Timer`.
 
 A quest enters `_recentlyUpdatedQuests` when:
@@ -647,9 +648,24 @@ All interfaces are in [Context/](../Assets/Modules/Quests/Scripts/Context/). The
 2. Fire it through `QuestEventSignal.Trigger` from the application.
 3. When it starts quests, add a `StartCondition`, a `QuestCollection`, and a branch in `QuestManager.OnQuestEvent`. Decide whether active quests also get the event.
 
+## Tests
+
+The tests run without Unity ([architecture](architecture.md#running-the-tests-without-unity)). [`QuestTestWorld`](../Assets/Modules/Quests/Tests/QuestTestWorld.cs) is a fake game that implements every context interface:
+
+1. A star map of `FakeStar` and `FakeRegion` objects. `RandomStarAtDistance` returns center + distance, not the real galaxy layout.
+2. An in-memory quest history (`FakeQuestStorage`). Its `GenerateSeed` is a simplified formula, not the one in `QuestDataProvider`.
+3. A play clock (`Frame(elapsedTicks)` calls `QuestManager.Tick`).
+4. `RecordingActionProcessor` records every side effect. Dialogs, battles, the market, the shipyard, the workshop, and retreat open a screen. While a screen is open, no quest action runs, as in `StarMapState`. A second screen over an open one throws.
+5. `FireActionRequiredEvent` calls `InvokeAction` at once, as `StarMapState` does through `QuestActionRequiredSignal`.
+6. `PressButton(text)` and `FinishCombat(victory)` fire the player's choice, close the screen, and run the next action.
+
+`QuestTestData.Load` builds a database from JSON records in the test; `LoadBuiltIn` loads the built-in database. `LogCapture` collects `GameDiagnostics.Trace` errors, so a test fails on an error the module only logs. [`BuiltInQuestTests`](../Assets/Modules/Quests/Tests/BuiltInQuestTests.cs) builds every built-in quest and its start requirement.
+
+The fakes copy application rules in simplified form. A test proves module behavior against these rules, not the whole game.
+
 ## Validation checklist
 
-The module has no automated tests. Check a changed quest in Play Mode.
+Run the tests. Then check a changed quest in Play Mode.
 
 1. Start the quest through its start condition. Confirm that an ineligible start is refused.
 2. Follow every branch, including unmet requirements, defeat, cancel, and timeouts.

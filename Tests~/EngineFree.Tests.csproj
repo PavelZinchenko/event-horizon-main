@@ -44,6 +44,7 @@
     <Compile Include="$(Assets)ModulesShared\CombatSimulation\Network\Scripts\**\*.cs" />
     <Compile Include="$(Assets)ModulesShared\CombatSimulation\Ai\Scripts\**\*.cs" />
     <Compile Include="$(Assets)Modules\CombatModes\Scripts\**\*.cs" />
+    <Compile Include="$(Assets)Modules\Quests\Scripts\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">
@@ -58,6 +59,7 @@
     <Compile Include="$(Assets)ModulesShared\CombatSimulation\Runtime\Tests\**\*.cs" />
     <Compile Include="$(Assets)ModulesShared\CombatSimulation\Ai\Tests\**\*.cs" />
     <Compile Include="$(Assets)Modules\CombatModes\Tests\**\*.cs" />
+    <Compile Include="$(Assets)Modules\Quests\Tests\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>

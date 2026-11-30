@@ -43,7 +43,7 @@ namespace Domain.Quests
 
         public IRequirements Create(Requirement_PlayerPosition content)
         {
-            var minDistance = UnityEngine.Mathf.Clamp(content.MinValue, 0, 1000);
+            var minDistance = Utilites.MathEx.Clamp(content.MinValue, 0, 1000);
             var maxDistance = content.MaxValue >= minDistance ? content.MaxValue : int.MaxValue;
 
             return new CurrentStarRequirements(minDistance, maxDistance, content.AllowUnsafeStars, _context.PlayerDataProvider);
@@ -52,8 +52,8 @@ namespace Domain.Quests
         public IRequirements Create(Requirement_RandomStarSystem content)
         {
             var random = new System.Random(_questInfo.Seed);
-            var minDistance = UnityEngine.Mathf.Clamp(content.MinValue, 1, 1000);
-            var maxDistance = UnityEngine.Mathf.Clamp(content.MaxValue, minDistance, 1000);
+            var minDistance = Utilites.MathEx.Clamp(content.MinValue, 1, 1000);
+            var maxDistance = Utilites.MathEx.Clamp(content.MaxValue, minDistance, 1000);
             var distance = maxDistance > minDistance ? minDistance + random.Next(maxDistance - minDistance + 1) : minDistance;
             var starId = _context.StarMapDataProvider.RandomStarAtDistance(_questInfo.StarId, distance, random);
             return new StarRequirements(starId, content.AllowUnsafeStars, _context.PlayerDataProvider);

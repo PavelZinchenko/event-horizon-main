@@ -51,6 +51,7 @@ The domain core compiles without `UnityEngine`, so its tests run with plain `dot
 | `CombatSimulation.Runtime` | — | [runtime_session.md](../Assets/ModulesShared/docs/combat_simulator/runtime_session.md) |
 | `CombatSimulation.Network` | — | [network.md](../Assets/ModulesShared/docs/combat_simulator/network.md) |
 | `CombatModes` | — | [combat_modes.md](combat_modes.md) |
+| `Quests` | `QuestManagerDriver` in `Assets/Scripts/Domain/Quests/` (Zenject lifecycle) | [quests.md](quests.md) |
 
 ### Rules
 
@@ -68,7 +69,7 @@ The domain core compiles without `UnityEngine`, so its tests run with plain `dot
 dotnet test Tests~/EngineFree.Tests.csproj
 ```
 
-[`Tests~/EngineFree.Tests.csproj`](../Tests~/EngineFree.Tests.csproj) compiles the sources of the engine-free assemblies and the test folders of Utilites, CommonComponents, ExpressionParser, Database, GameSession, CombatSimulation.Physics, CombatSimulation.Core, CombatSimulation.Network, and CombatSimulation.Runtime into one .NET 8 test assembly. Unity ignores folders whose names end in `~`.
+[`Tests~/EngineFree.Tests.csproj`](../Tests~/EngineFree.Tests.csproj) compiles the sources of the engine-free assemblies and the test folders of Utilites, CommonComponents, ExpressionParser, Database, GameSession, CombatSimulation.Physics, CombatSimulation.Core, CombatSimulation.Network, CombatSimulation.Runtime, CombatModes, and Quests into one .NET 8 test assembly. Unity ignores folders whose names end in `~`.
 
 1. The project uses C# 9 (the Unity language version) and NUnit 3.14. NUnit 4 removed the classic `Assert.AreEqual` that the tests use.
 2. BouncyCastle and IonicZlib come from the DLLs in `Assets/`. Newtonsoft comes from NuGet, at the version of Unity's `com.unity.nuget.newtonsoft-json` package.
