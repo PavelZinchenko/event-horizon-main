@@ -14,5 +14,5 @@
     <member name="Offset2" type="float" alias="HeadOffset" case="WormTailSegment" minvalue="-1" maxvalue="1" />
     <member name="Angle1" type="float" alias="MaxRotation" case="WormTailSegment" minvalue="0" maxvalue="180" />
     <member name="Angle2" type="float" alias="MaxHeadRotation" case="WormTailSegment" minvalue="0" maxvalue="180" />
-    <member name="Collider" type="struct_list" typeid="ColliderShape" case="ColliderSpriteObject" />
+    <member name="Collider" type="struct_list" typeid="ColliderShape" case="ColliderSpriteObject">Frontal shield: only the first outline (3 or more points) is used, as its convex hull, with at most 8 hull vertices. Other shapes are ignored</member>
 </data>

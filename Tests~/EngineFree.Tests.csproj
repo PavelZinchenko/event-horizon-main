@@ -62,6 +62,15 @@
     <Compile Include="$(Assets)Modules\Quests\Tests\**\*.cs" />
   </ItemGroup>
 
+  <!-- The database editor's copy of the physics geometry, checked against the game (needs the .Editor submodule). -->
+  <PropertyGroup>
+    <EditorGeometry>$(Assets)Modules\Database\.Editor\DatabaseModel\DatabaseModel\Geometry\</EditorGeometry>
+  </PropertyGroup>
+  <ItemGroup Label="Database editor geometry" Condition="Exists('$(EditorGeometry)ConvexDecomposition.cs')">
+    <Compile Include="$(EditorGeometry)*.cs" />
+    <Compile Include="EditorGeometry\**\*.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- Same Newtonsoft version as com.unity.nuget.newtonsoft-json 3.2.x. -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />

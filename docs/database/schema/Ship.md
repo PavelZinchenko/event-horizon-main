@@ -75,6 +75,7 @@ One hull shape of the new combat core (phase 4, D5). Schema: [ColliderShape.xml]
 - Units are the prefab units at `ModelScale` 1: the sprite spans about −0.5…0.5. This differs from `Engine.Position` and `Barrel.Position`, which use −1…1. The mapper multiplies points and radius by `ModelScale`.
 - Shape order is the physics part order, so a change of order changes contact ordering and the duel hull hash.
 - `Ship.OnDataDeserialized` logs an invalid shape on load ([DataModel/ColliderShape.cs](../../../Assets/Modules/Database/Scripts/DataModel/ColliderShape.cs)). The core mapper skips it.
+- Edit the shapes in the database editor's [collider editor](../editor.md#collider-editor). It draws the sprite, marks invalid shapes, and can build outlines from the sprite.
 - The built-in data comes from the prefab colliders: menu *Tools/Database/Export Ship Colliders* ([ShipColliderExporter.cs](../../../Assets/Modules/Database/Unity/Editor/ShipColliderExporter.cs)). Boxes become 4-point outlines; holes and paths with fewer than 3 points are left out. Running it again replaces the field.
 
 ### ShipFeatures

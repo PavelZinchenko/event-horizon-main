@@ -227,3 +227,18 @@ Structural issues use Problem / Evidence / Effect / Direction. Defects use Where
 | DB15.27 | [WriteDeserializationCode.tt:94](../../Assets/Modules/Database/.CodeGenerator/DatabaseCodeGenerator/GameCode/Templates/WriteDeserializationCode.tt#L94) | The generator reads expression bounds with `MinMaxInt`, which uses `int.TryParse` ([Extensions.cs:7](../../Assets/Modules/Database/.CodeGenerator/DatabaseCodeGenerator/Schema/Extensions.cs#L7)). A fractional bound is dropped silently. `SkillSettings.FlightRange` has `minvalue="1.5"`, and the generated expression has no lower bound ([SkillSettings.cs:45](../../Assets/Modules/Database/Scripts/GeneratedGameCode/DataModel/SkillSettings.cs#L45)). The built-in formula never goes below 1.5. | Confirmed (latent) |
 | DB15.28 | [MainMenu.cs:162](../../Assets/Scripts/Gui/MainMenu/MainMenu.cs#L162) | `OnDatabaseLoaded` hides the credits text when `UiSettings.NoCreditsText` is true and never shows it again. The main menu stays open across mod changes, so after the player switches from such a mod to a catalog without the flag, the credits stay hidden until the game restarts. | Confirmed |
 | DB15.29 | [DatabaseContent.cs:23](../../Assets/Modules/Database/Scripts/GeneratedGameCode/Storage/DatabaseContent.cs#L23) | The constructor sets `_allowDuplicates = true` only after it loads its storage. [`Database.LoadContent`](../../Assets/Modules/Database/Scripts/Database.cs#L183) passes a current-version mod to the constructor, so a duplicate ID or a second settings record in that mod throws and the mod does not load. The same mod at an older version goes through the upgrader into a content built without a storage, so the duplicate is skipped silently. A mod that loads at 1.6 can stop loading after the author raises it to 1.7. | Confirmed (latent) |
+
+### DB16. Nothing validates frontal shield colliders
+
+**Severity:** Medium. **Status:** Confirmed (latent).
+
+**Where.** The new core builds the frontal shield from the first outline (3 or more points) of the device's `ColliderSpriteObject` record ([CoreShipMapper.cs:501](../../Assets/Scripts/Combat/Integration/Core/CoreShipMapper.cs#L501)). `FrontalShieldPolygon` passes it to `Polygon.FromPoints`, which builds the convex hull. It throws when the hull has fewer than 3 non-collinear points or more than `Polygon.MaxVertices` (8) vertices ([Polygon.cs:65](../../Assets/ModulesShared/CombatSimulation/Physics/Scripts/Shapes/Polygon.cs#L65)). Nothing on that path catches the exception. The analyzer only checks that an outline exists ([IntegrityChecker.cs:40](../../Assets/Modules/Database/.Editor/Analyzer/Analyzer/IntegrityChecker.cs#L40)). The database editor's [collider editor](../database/editor.md#collider-editor) shows these rules as the field tooltip but does not check them. Its **Build from sprite** makes such a record easily: the built-in shield sprite at alpha 0.1 gives a 12-point outline whose hull has 9 vertices.
+
+**Failure.**
+1. A hull above 8 vertices, or a collinear outline, throws when the core maps the ship. Where the exception ends is not verified by a test.
+2. A concave outline silently becomes its hull, so the shield in battle differs from the drawn shape.
+3. Shapes after the first outline are ignored silently.
+
+The built-in record (7 points, convex) is valid. A mod record can trigger all three.
+
+**Fix.** Decide the shield shape model first (keep one convex polygon, or decompose like a hull). Then validate the record on load and in the editor tooling, and make the mapper fall back instead of throwing. The analyzer needs a rewrite before it can carry this check.

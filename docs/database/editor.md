@@ -31,6 +31,7 @@ NuGet dependencies are `Newtonsoft.Json` 13.0.3 (editor, model, analyzer) and `B
 | `Model/` | Hand-written | Value types the generated code relies on: `ItemId<T>`, `NumericValue<T>`, `Layout`, `Vector2`, `ImageData`, `AudioClipData`, wrappers. |
 | `Storage/` | Hand-written | `DatabaseStorage` (folder storage, version detection) and `JsonSerializer`. |
 | `Helpers/` | Hand-written | `DataAdapter`/`IProperty` reflection layer used by the UI, and `TooltipText`. |
+| `Geometry/` | Copied + hand-written | Copy of the game's physics geometry, plus `ColliderValidator` and `SpriteOutline` for the [collider editor](#collider-editor). |
 | `Database.cs` | Hand-written | `Database.MigrateFrom(storage)`. |
 
 Never hand-edit the two `Generated*` folders. Regenerate them with `rebuild_editor.cmd`.
@@ -110,11 +111,83 @@ The editor has no per-type forms. `Controls/StructDataEditor` builds the UI by r
 | `ItemId<T>` | Drop-down of all records of `T`, plus empty. |
 | `IObjectWrapper` | Optional nested object (create/clear). |
 | `IDataAdapter` | Nested editor. Used for structs and switch-driven objects. |
+| `ColliderShape[]` | **Edit (N shapes)** button that opens the [collider editor](#collider-editor). Checked before the collection branch. |
 | Collections | `CollectionEditor`. A list with more than 15 items shows "List is too long" instead. A `vector_list` is a `ValueWrapper<Vector2>[]`, so each point gets a `VectorEditor` (range -10 to 10). |
 
 Member tooltips also come from the schema: the text content of a `<member>` element becomes a `[TooltipText]` attribute.
 
 Objects that use a schema `switch` (for example `BulletController`, `NodeAction`, `Requirement`) implement `IDataAdapter`. Changing the switch enum raises `LayoutChangedEvent`, and the editor rebuilds the form to show only the members whose `case` matches. Because this behavior comes from the schema, a new field or a new case usually needs only regeneration, not UI work.
+
+### Collider Editor
+
+A `ColliderShape[]` field shows an **Edit (N shapes)** button. Two fields use it: `Ship.Collider` and `GameObjectPrefab.Collider` (case `ColliderSpriteObject`, the frontal shield). The button opens `GameDatabase/ColliderEditor/ColliderEditorDialog`. The shape rules are in [ColliderShape](schema/Ship.md#collidershape).
+
+The dialog takes three values from the other fields of the same record:
+
+- The sprite: `ModelImage`, else `Image`, through `Database.GetImage`. Without a sprite, the canvas shows only the grid and **Build from sprite** is disabled. `ImageData` loads only square images.
+- The simplification tolerance: `ColliderTolerance`, else 0.02.
+- The field tooltip. The dialog shows it under the canvas. For the frontal shield, it states the shield rules.
+
+#### Frame
+
+The game sprite faces +x (forward) and spans −0.5…0.5 at `ModelScale` 1. `ImageData` rotates every image by 270°, so the canvas shows the ship facing up: game +x points up, game +y points left. The dashed square is the sprite area. The dialog never changes the cached image: it only draws it, and it reads the alpha from a copy.
+
+#### Editing
+
+| Action | Input |
+| --- | --- |
+| Select a shape | ◀ / ▶, or click inside the shape. A click inside the selected shape keeps it, also where shapes overlap. |
+| Add or delete a shape | **Add shape** puts a circle with radius 0.25 at the centre. **Delete shape** removes the selected shape. |
+| Select or move a vertex | Click or drag it. The **Vertex x, y** fields edit the selected vertex. |
+| Add a vertex | Double-click an edge, or **Add vertex**: it inserts after the selected vertex, or after the last one. A capsule's segment counts as its edge; a circle has no edge. |
+| Delete a vertex | **Delete vertex**, or the Delete key while the canvas has focus. The last point of a shape stays; delete the shape instead. |
+| Radius | The toolbar field. Only circles and capsules have one. |
+| Zoom, pan | Wheel; middle or right drag. **Fit** shows the sprite and all shapes. |
+| Undo, redo | Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z. A drag is one step. A numeric field is one step until it loses focus; Enter commits it. The stack is lost when the dialog closes. |
+
+The shape type follows the vertex count, and the radius follows the type:
+
+- A circle plus a vertex becomes a capsule. The new point lies forward by the radius.
+- A capsule plus a vertex becomes an outline with radius 0. The new point lies beside the middle of the segment.
+- A circle or capsule made by deleting a vertex gets radius 0.1 when its radius was 0.
+
+#### Validation
+
+After every edit, `ColliderValidator` checks each shape with the rules of the game's `HullShape` constructor. `ConvexDecomposition` decides whether an outline is valid, so the editor and the game agree. The validator's own tests only find the edges and vertices at fault.
+
+- An invalid shape is red. Its faulty edges and vertices are thick red. The status line shows the messages of the selected shape and the numbers of the other invalid shapes.
+- Points closer than the weld distance are a warning (orange). The game merges them.
+- OK stays enabled. The game logs an invalid shape and skips it.
+- The dialog does not check the frontal shield rules: only the first outline counts, as its convex hull, with at most 8 hull vertices. See [DB16](../issues/database.md#db16-nothing-validates-frontal-shield-colliders).
+
+#### Closing
+
+- **OK** writes the shapes into the record. **Cancel** and Esc discard them.
+- The window close button asks when something changed: **Yes** saves, **No** discards, **Cancel** keeps the dialog open.
+- The record reaches the disk only with **Save**.
+
+#### Build From Sprite
+
+**Build from sprite** replaces all shapes as one undo step. `Geometry/SpriteOutline` does this:
+
+1. Pixels with alpha at or above the threshold (toolbar field, default 0.5) are solid.
+2. Marching squares on the pixel centres trace the outlines. Pixels that touch only at a corner are joined.
+3. Straight pixel runs are merged. Then Douglas–Peucker removes the points within the tolerance. This step is a port of the game's `ShapeOptimizationHelper.DouglasPeuckerReduction`.
+4. Paths with fewer than 3 points and holes (`ConvexDecomposition.IsHole`) are dropped.
+
+The result is close to the game's sprite fallback (`CoreHullBuilder.FromSprite`), not identical. The game reads Unity's physics shape, which Unity's own tracer makes from the importer settings. Like the game's, each outline keeps two close points where the trace starts: Douglas–Peucker keeps the first and the last point. A sprite with a soft glow needs a lower threshold: the built-in frontal shield matches its stored collider at about 0.1.
+
+#### Geometry Copy
+
+The editor runs outside Unity and outside the game assemblies. So `DatabaseModel/Geometry/` holds a copy of `Vec2`, `Rot`, `MassData`, `Polygon` and `ConvexDecomposition` from `CombatSimulation/Physics/Scripts`. Only the namespace differs (`EditorDatabase.Geometry`). A header in each file names the source file and commit. `ColliderValidator` and `SpriteOutline` exist only in the editor.
+
+`Tests~/EditorGeometry` checks the copy. It runs with the [engine-free tests](../architecture.md#engine-free-modules) and compiles only when the `.Editor` submodule is checked out.
+
+- Both decomposers must give bit-identical parts and convex hulls. The test outlines are synthetic cases and every collider shape of the built-in database.
+- `ColliderValidator` must reject exactly the shapes that `HullShape` rejects.
+- The test finds drift only when it changes a result on these outlines.
+
+After a change to the copied physics files, copy them again, keep the namespace line, and update the commit in the headers.
 
 ### Saving
 

@@ -25,7 +25,7 @@
 - [In Progress] Frontier satellite features: custom mount points, steadiness, destroyable satellites with respawn (`event-horizon-frontier/TODO/satellite_mount_points.md`; phase 8 Unity check and phase 9 step 3 open)
 - [ ] Core combat scene: decide the camera whip toward a new player ship (`TODO/battle_simulator_scene.md`, step 4)
 - [ ] Cost test of the AI threat cut-off (more than 30 pilots) on the new simulator; remove it if not needed (`TODO/battle_simulator_phase4.md`, Targets (7c))
-- [ ] Database editor: collider editor for `Ship.Collider`, after migration phase 4 (`TODO/battle_simulator_phase4.md`, D5)
+- [ ] Collider questions: radius on outlines, the 8-vertex cap, the frontal shield shape model (`TODO/collider_editor.md`, Q1–Q3)
 - [ ] Charged beam lifetime × (0.5 + 0.5 × charge) in legacy `BulletStats` (deferred E2, `TODO/battle_simulator_ammo_mapping.md`, G9; the core does it since phase 5, step 4f)
 - [ ] Capsule hit shape for long bullets (deferred E3, `TODO/battle_simulator_ammo_mapping.md`, G10)
 - [In Progress] Migration phase 6: exploration on the core (`event-horizon-frontier/TODO/exploration_main.md`); controls configuration deferred (`TODO/battle_simulator_migration.md`)
