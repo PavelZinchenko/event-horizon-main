@@ -41,7 +41,6 @@ The record also has the [common fields](index.md#common-fields).
 | `AttachedToParent` | bool | | The bullet moves in the launcher's coordinate space: beams, auras, and charge effects. A spawned bullet attaches to its parent bullet. Attached bullets vanish when the weapon is removed. |
 | `Range` | float | 0…999999999 | Maximum distance. Beams use it as the ray length. Homing and harpoon controllers use it as their search and leash range. When `Lifetime` is 0, the lifetime is `Range / Velocity`. |
 | `Lifetime` | float | 0…999999999 | Seconds until the bullet expires. `0` derives it from `Range / Velocity`, and gives 0 when either is 0. A `Beam` restores its lifetime every step while the weapon is held, and stays for `Lifetime` after release. |
-| `Weight` | float | 0…999999999 | Bullet mass. It sets the physics mass. Homing bullets scale their turn rate and acceleration by `1 / (0.2 + 2 × Weight)` ([BulletFactory.cs:248](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletFactory.cs#L248)). The modification `WeaponBulletMass` multiplies it. |
 | `Recoil` | float | 0…999999999 | Push on the launcher per shot: `−Recoil × (0.5 + 0.5p) ×` weight multiplier `×` the bullet's speed relative to the launcher, as obsolete ammunition. `0` (default) gives no recoil. Attached bullets have none ([BulletFactory.cs](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletFactory.cs), `ApplyRecoil`). The AI reads the same value (see [Stat scaling](#stat-scaling)). |
 | `HitPoints` | int | 0…999999999 | Above 0, the bullet is a missile that other bullets can shoot down. Its hit points are `HitPoints ×` the ship's armor multiplier ([WeaponFactory.cs:27](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Systems/WeaponFactory.cs#L27), [ShipFactory.cs:120](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/ShipFactory.cs#L120)). With `HitFirstTarget`, a missile detonates at the target instead of vanishing. |
 | `Color` | color | white | Bullet color. A spawned bullet ignores it and takes the color of its trigger (see [Spawned bullets](#spawned-bullets)). |
@@ -52,6 +51,7 @@ The record also has the [common fields](index.md#common-fields).
 | `DetonateWhenDestroyed` | bool | `true` | A bullet that is shot down or destroyed by a `Destroy` contact detonates (runs `Detonated` triggers). `false` makes it vanish. |
 | `AiBulletBehavior` | enum [AiBulletBehavior](enums.md#aibulletbehavior) | `Projectile` | How the AI and auto-aim use the weapon. `Beam` and `AreaOfEffect` also make the AI hit range `Range`, not `Range + Size` ([BulletStats.cs:103](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletStats.cs#L103)). |
 | `Type` | enum `BulletTypeObsolete` | obsolete | Old movement type. Migration 1.5 → 1.6 converts it to `AiBulletBehavior`, `ParentVelocityEffect`, `AttachedToParent`, and `Controller` ([DatabaseUpgrader_5_6.cs](../../../Assets/Modules/Database/Scripts/Migration/v1/DatabaseUpgrader_5_6.cs)). The generated class does not read it. |
+| `Weight` | float | obsolete | Old bullet mass. Migration 1.7 → 1.8 moves it to `Controller.Inertia` for `Homing`, `Rocket` and `Harpoon` controllers and drops it for the others ([DatabaseUpgrader_7_8.cs](../../../Assets/Modules/Database/Scripts/Migration/v1/DatabaseUpgrader_7_8.cs)). The generated class does not read it. |
 
 ### BulletController (switch)
 
@@ -63,6 +63,7 @@ The record also has the [common fields](index.md#common-fields).
 | `StartingVelocityModifier` | float | `Homing`, `Rocket` | 1, 0…1000 | Multiplies the launch speed. Missiles use 0.1 to start slowly and accelerate ([BulletFactory.cs:202](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletFactory.cs#L202)). |
 | `IgnoreRotation` | bool | `Homing` | | Uses `MagneticController`: the bullet drifts toward the target without turning its nose. Otherwise `HomingController`. |
 | `SmartAim` | bool | `Homing` | | Leads the target instead of flying at its current position. |
+| `Inertia` | float | `Homing`, `Rocket`, `Harpoon` | 0…999999999 | Scaled as in [Stat scaling](#stat-scaling). `Homing`: turn rate and acceleration × `1 / (0.2 + 2 × Inertia)`. `Rocket`: acceleration `speed / (0.1 + Inertia)`. `Harpoon`: the physics mass of the hook in the old simulator. The modification `WeaponBulletMass` multiplies it. Other controllers have no mass. |
 | `Lifetime` | float | `StickyMine` | 0… | Seconds the mine stays on the target before it detonates. |
 | `TrackingAngle` | float | `Beam` | 0…180 | Above 0, the beam turns toward the target it touches, at most this many degrees from the weapon direction (`LookAtTargetController`, as obsolete energy beams with 60). `0` (default) keeps the fixed beam. |
 | `X`, `Y` | expression `FloatToFloat(t)` | `Parametric` | `0` | Offset from the launch point at `t` seconds, in the launch frame. |
@@ -79,7 +80,7 @@ The record also has the [common fields](index.md#common-fields).
 | `Harpoon` | Ropes the bullet to the owner, sticks to the first target, and breaks past 1.5 × `Range`. | [HarpoonController](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Controller/HarpoonController.cs) |
 | `AuraEmitter` | Grows to full size, then shrinks over `Body.Lifetime`. It uses the raw `Lifetime`, not the scaled one ([BulletFactory.cs:283](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletFactory.cs#L283)). | [AuraController](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Controller/AuraController.cs) |
 | `StickyMine` | Sticks to the first target and detonates after `Lifetime`. | [StickyController](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Controller/StickyController.cs) |
-| `Rocket` | Unguided. Accelerates along its nose to the bullet speed with `speed / (0.1 + weight)`, as the obsolete unguided rocket. | [RocketController](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Controller/RocketController.cs) |
+| `Rocket` | Unguided. Accelerates along its nose to the bullet speed with `speed / (0.1 + Inertia)`, as the obsolete unguided rocket. | [RocketController](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Controller/RocketController.cs) |
 
 A beam shape with a non-continuous controller and a speed above 0 becomes a moving beam: it grows to its length, then flies ([BulletFactory.cs:296](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletFactory.cs#L296)).
 
@@ -177,7 +178,7 @@ Falloff (legacy explosions): `clamp01((R + target scale − distance) / R)`, whe
 | Value | Formula | Code |
 | --- | --- | --- |
 | Size | `Size × (0.5 + 0.5p)`, × area multiplier for area bullets | [line 124](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletStats.cs#L124) |
-| Weight | `Weight × (0.5 + 0.5p) ×` weight multiplier | [line 122](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletStats.cs#L122) |
+| Inertia (the bullet mass) | `Controller.Inertia × (0.5 + 0.5p) ×` weight multiplier; 0 for controllers without `Inertia` | [line 115](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletStats.cs#L115) |
 | Range | `Range × p ×` range multiplier; 0 when `p` < 0.1 | [line 136](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletStats.cs#L136) |
 | Speed | `Velocity ×` speed multiplier, ± random factor | [line 141](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletStats.cs#L141) |
 | Lifetime | `Lifetime` ± random factor; not scaled by `p` or multipliers. With `Lifetime` 0: scaled range / scaled speed. | [line 148](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletStats.cs#L148) |

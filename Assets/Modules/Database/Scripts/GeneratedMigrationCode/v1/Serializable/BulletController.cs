@@ -17,6 +17,7 @@ namespace DatabaseMigration.v1.Serializable
 	{
 		public BulletControllerType Type;
 		public float StartingVelocityModifier = 1f;
+		public float Inertia;
 		public bool IgnoreRotation;
 		public bool SmartAim;
 		public float Lifetime;

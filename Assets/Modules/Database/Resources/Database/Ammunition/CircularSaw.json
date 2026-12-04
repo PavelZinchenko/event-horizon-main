@@ -5,7 +5,6 @@
     "Size": 2.0,
     "AttachedToParent": true,
     "Lifetime": 1.0,
-    "Weight": 0.5,
     "BulletPrefab": 18,
     "AiBulletBehavior": 3
   },

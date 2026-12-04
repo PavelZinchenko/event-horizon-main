@@ -22,7 +22,6 @@ namespace DatabaseMigration.v1.Serializable
 		public bool AttachedToParent;
 		public float Range;
 		public float Lifetime;
-		public float Weight;
 		public float Recoil;
 		public int HitPoints;
 		public string Color;
@@ -33,5 +32,6 @@ namespace DatabaseMigration.v1.Serializable
 		public bool DetonateWhenDestroyed = true;
 		public AiBulletBehavior AiBulletBehavior;
 		public BulletTypeObsolete Type;
+		public float Weight;
 	}
 }

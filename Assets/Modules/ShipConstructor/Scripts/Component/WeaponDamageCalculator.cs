@@ -70,7 +70,6 @@ namespace Constructor.Component
                 Energy = ammunition.Body.EnergyCost * statModifier.EnergyCostMultiplier.Value,
                 Range = ammunition.Body.Range * statModifier.RangeMultiplier.Value,
                 BulletVelocity = ammunition.Body.Velocity * statModifier.VelocityMultiplier.Value,
-                Impulse = ammunition.Body.Weight * statModifier.WeightMultiplier.Value,
                 AreaOfEffect = GetAoE(ammunition) * statModifier.AoeRadiusMultiplier.Value,
             };
         }

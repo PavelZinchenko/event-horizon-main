@@ -5,7 +5,6 @@
     "Size": 0.4,
     "Velocity": 10.0,
     "Range": 30.0,
-    "Weight": 0.3,
     "HitPoints": 1,
     "BulletPrefab": 35,
     "EnergyCost": 5.0,
@@ -14,7 +13,8 @@
   },
   "Controller": {
     "Type": 1,
-    "StartingVelocityModifier": 0.1
+    "StartingVelocityModifier": 0.1,
+    "Inertia": 0.3
   },
   "Triggers": [
     {

@@ -5,7 +5,6 @@
     "Size": 1.5,
     "Velocity": 30.0,
     "Range": 80.0,
-    "Weight": 0.5,
     "Color": "#B8FF00",
     "BulletPrefab": 1,
     "EnergyCost": 10.0,
@@ -14,6 +13,7 @@
   },
   "Controller": {
     "Type": 1,
+    "Inertia": 0.5,
     "IgnoreRotation": true
   },
   "Triggers": [

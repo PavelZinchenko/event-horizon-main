@@ -5,7 +5,6 @@
     "Size": 0.6,
     "Velocity": 20.0,
     "Range": 6.0,
-    "Weight": 0.01,
     "Color": "#FFE2A7",
     "BulletPrefab": 25,
     "EnergyCost": 0.1,

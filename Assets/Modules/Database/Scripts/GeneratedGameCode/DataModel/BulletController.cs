@@ -148,6 +148,7 @@ namespace GameDatabase.DataModel
         {
 			var variableResolver = GetVariableResolver();
 			StartingVelocityModifier = Utilites.MathEx.Clamp(serializable.StartingVelocityModifier, 0f, 1000f);
+			Inertia = Utilites.MathEx.Clamp(serializable.Inertia, 0f, 1E+09f);
 			IgnoreRotation = serializable.IgnoreRotation;
 			SmartAim = serializable.SmartAim;
 
@@ -160,6 +161,7 @@ namespace GameDatabase.DataModel
         }
 
 		public float StartingVelocityModifier { get; private set; }
+		public float Inertia { get; private set; }
 		public bool IgnoreRotation { get; private set; }
 		public bool SmartAim { get; private set; }
 
@@ -189,12 +191,14 @@ namespace GameDatabase.DataModel
 			public override Expression<Variant> ResolveVariable(string name)
 			{
 				if (name == "StartingVelocityModifier") return GetStartingVelocityModifier;
+				if (name == "Inertia") return GetInertia;
 				if (name == "IgnoreRotation") return GetIgnoreRotation;
 				if (name == "SmartAim") return GetSmartAim;
 				return base.ResolveVariable(name);
 			}
 
 			private Variant GetStartingVelocityModifier() => _context.StartingVelocityModifier;
+			private Variant GetInertia() => _context.Inertia;
 			private Variant GetIgnoreRotation() => _context.IgnoreRotation;
 			private Variant GetSmartAim() => _context.SmartAim;
 		}
@@ -340,6 +344,7 @@ namespace GameDatabase.DataModel
             : base(serializable, loader)
         {
 			var variableResolver = GetVariableResolver();
+			Inertia = Utilites.MathEx.Clamp(serializable.Inertia, 0f, 1E+09f);
 
             OnDataDeserialized(serializable, loader);
         }
@@ -349,6 +354,7 @@ namespace GameDatabase.DataModel
             return factory.Create(this);
         }
 
+		public float Inertia { get; private set; }
 
 		private IVariableResolver _iVariableResolver;
 		protected override IVariableResolver GetVariableResolver() {
@@ -375,9 +381,11 @@ namespace GameDatabase.DataModel
 
 			public override Expression<Variant> ResolveVariable(string name)
 			{
+				if (name == "Inertia") return GetInertia;
 				return base.ResolveVariable(name);
 			}
 
+			private Variant GetInertia() => _context.Inertia;
 		}
 
     }
@@ -492,6 +500,7 @@ namespace GameDatabase.DataModel
         {
 			var variableResolver = GetVariableResolver();
 			StartingVelocityModifier = Utilites.MathEx.Clamp(serializable.StartingVelocityModifier, 0f, 1000f);
+			Inertia = Utilites.MathEx.Clamp(serializable.Inertia, 0f, 1E+09f);
 
             OnDataDeserialized(serializable, loader);
         }
@@ -502,6 +511,7 @@ namespace GameDatabase.DataModel
         }
 
 		public float StartingVelocityModifier { get; private set; }
+		public float Inertia { get; private set; }
 
 		private IVariableResolver _iVariableResolver;
 		protected override IVariableResolver GetVariableResolver() {
@@ -529,10 +539,12 @@ namespace GameDatabase.DataModel
 			public override Expression<Variant> ResolveVariable(string name)
 			{
 				if (name == "StartingVelocityModifier") return GetStartingVelocityModifier;
+				if (name == "Inertia") return GetInertia;
 				return base.ResolveVariable(name);
 			}
 
 			private Variant GetStartingVelocityModifier() => _context.StartingVelocityModifier;
+			private Variant GetInertia() => _context.Inertia;
 		}
 
     }

@@ -28,7 +28,23 @@ namespace DatabaseMigration.v1
 
             foreach (var build in Content.ShipBuildList)
                 ConvertSatelliteBuilds(build);
+
+            foreach (var ammunition in Content.AmmunitionList)
+                MoveWeightToInertia(ammunition);
 		}
+
+        // Body.Weight moved to the controller as Inertia. Only homing and rocket bullets
+        // (turn rate and acceleration) and harpoons (hook mass) read it.
+        private static void MoveWeightToInertia(AmmunitionSerializable ammunition)
+        {
+            if (ammunition.Body == null || ammunition.Controller == null) return;
+
+            var type = ammunition.Controller.Type;
+            if (type == BulletControllerType.Homing || type == BulletControllerType.Rocket || type == BulletControllerType.Harpoon)
+                ammunition.Controller.Inertia = ammunition.Body.Weight;
+
+            ammunition.Body.Weight = 0;
+        }
 
         // A 1.7 mod cannot ship the new settings records, so the migration always
         // writes them: the mod's own exclusions plus, for a partial mod, the

@@ -5,7 +5,6 @@
     "Size": 1.5,
     "Velocity": 30.0,
     "Range": 30.0,
-    "Weight": 0.5,
     "HitPoints": 50,
     "Color": "#5803EC",
     "BulletPrefab": 1,

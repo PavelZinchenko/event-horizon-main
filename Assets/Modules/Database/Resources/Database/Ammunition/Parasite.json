@@ -6,7 +6,6 @@
     "Velocity": 15.0,
     "Range": 20.0,
     "Lifetime": 12.0,
-    "Weight": 0.05,
     "HitPoints": 25,
     "Color": "#5EAD21",
     "BulletPrefab": 15,
@@ -17,6 +16,7 @@
   },
   "Controller": {
     "Type": 1,
+    "Inertia": 0.05,
     "IgnoreRotation": true
   },
   "Triggers": [

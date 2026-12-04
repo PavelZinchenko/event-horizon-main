@@ -5,7 +5,6 @@
     "Size": 0.7,
     "ParentVelocityEffect": 0.0,
     "Lifetime": 20.0,
-    "Weight": 0.5,
     "HitPoints": 10,
     "Color": "#C0C0C0",
     "BulletPrefab": 9,

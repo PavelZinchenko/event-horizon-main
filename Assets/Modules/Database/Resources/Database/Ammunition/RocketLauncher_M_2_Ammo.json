@@ -5,7 +5,6 @@
     "Size": 0.56,
     "Velocity": 30.0,
     "Range": 40.0,
-    "Weight": 0.1,
     "Recoil": 0.01,
     "HitPoints": 3,
     "Color": "#C0C0C0",
@@ -15,7 +14,8 @@
   },
   "Controller": {
     "Type": 7,
-    "StartingVelocityModifier": 0.1
+    "StartingVelocityModifier": 0.1,
+    "Inertia": 0.1
   },
   "Triggers": [
     {

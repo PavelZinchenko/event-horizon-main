@@ -7,7 +7,6 @@
     <member name="AttachedToParent" type="bool" >Specifies whenever ammunition is attached to the parent ship or ammo. Moving ammo will move in parent's coordinate space</member>
     <member name="Range" type="float" minvalue="0" maxvalue="999999999" />
     <member name="Lifetime" type="float" minvalue="0" maxvalue="999999999" />
-    <member name="Weight" type="float" minvalue="0" maxvalue="999999999" />
     <member name="Recoil" type="float" minvalue="0" maxvalue="999999999" >Impulse on the parent per shot: Recoil * bullet speed relative to the parent. Not applied when attached to the parent</member>
     <member name="HitPoints" type="int" minvalue="0" maxvalue="999999999" />
     <member name="Color" type="color" />
@@ -20,4 +19,5 @@
     
     <!-- obsolete -->
     <member name="Type" type="enum" typeid="BulletTypeObsolete" options="obsolete" />
+    <member name="Weight" type="float" minvalue="0" maxvalue="999999999" options="obsolete" />
 </data>

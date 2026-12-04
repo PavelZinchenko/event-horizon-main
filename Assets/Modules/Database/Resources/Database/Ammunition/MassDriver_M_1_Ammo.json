@@ -5,7 +5,6 @@
     "Size": 0.64,
     "Velocity": 16.0,
     "Range": 15.0,
-    "Weight": 0.05,
     "Recoil": 0.1,
     "Color": "#A0FFA0",
     "BulletPrefab": 27,

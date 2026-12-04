@@ -112,7 +112,22 @@ namespace Combat.Factory
         public float Recoil => _ammunition.Body.Recoil * SizeMultiplier * _statModifier.WeightMultiplier.Value;
 
         public Color Color { get { return _statModifier.Color?.ToUnity() ?? _ammunition.Body.Color.ToUnity(); } }
-        public float Weight { get { return _ammunition.Body.Weight * SizeMultiplier * _statModifier.WeightMultiplier.Value; } }
+        public float Weight { get { return ControllerInertia * SizeMultiplier * _statModifier.WeightMultiplier.Value; } }
+
+        // Only homing and rocket controllers (turn rate, acceleration) and harpoons (hook mass) have inertia.
+        private float ControllerInertia
+        {
+            get
+            {
+                switch (_ammunition.Controller)
+                {
+                    case BulletController_Homing homing: return homing.Inertia;
+                    case BulletController_Rocket rocket: return rocket.Inertia;
+                    case BulletController_Harpoon harpoon: return harpoon.Inertia;
+                    default: return 0f;
+                }
+            }
+        }
 
         public float BodySize
         {

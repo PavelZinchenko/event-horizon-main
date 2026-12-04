@@ -5,7 +5,6 @@
     "Size": 0.5,
     "Velocity": 10.0,
     "Range": 10.0,
-    "Weight": 0.2,
     "BulletPrefab": 8,
     "CanBeDisarmed": true
   },

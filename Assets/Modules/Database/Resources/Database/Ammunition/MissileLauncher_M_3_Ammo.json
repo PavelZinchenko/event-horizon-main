@@ -5,7 +5,6 @@
     "Size": 0.42,
     "Velocity": 20.0,
     "Range": 20.0,
-    "Weight": 0.05,
     "HitPoints": 2,
     "Color": "#FFBDBD",
     "BulletPrefab": 22,
@@ -15,7 +14,8 @@
   },
   "Controller": {
     "Type": 1,
-    "StartingVelocityModifier": 0.1
+    "StartingVelocityModifier": 0.1,
+    "Inertia": 0.05
   },
   "Triggers": [
     {

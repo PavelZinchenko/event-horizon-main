@@ -231,6 +231,7 @@ What an `ImpactEffect` does on contact. `Power` is the strength. `Factor` is a s
 | 19 | `Roll` | Spins the target. |
 | 20 | `DamageWithFalloff` | `Damage` that falls off linearly from the bullet centre. |
 | 21 | `PushFromCenterWithFalloff` | `PushFromCenter` that falls off linearly from the bullet centre. |
+| 22 | `Impulse` | Bullet momentum hit (issue #423). Neither simulator supports it yet. |
 
 ### BulletControllerType
 

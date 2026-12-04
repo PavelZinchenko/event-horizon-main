@@ -6,14 +6,14 @@
     "Velocity": 24.0,
     "Range": 12.0,
     "Lifetime": 0.5,
-    "Weight": 1.0,
     "HitPoints": 150,
     "Color": "#C9D0F7",
     "BulletPrefab": 17,
     "AiBulletBehavior": 5
   },
   "Controller": {
-    "Type": 4
+    "Type": 4,
+    "Inertia": 1.0
   },
   "Triggers": [
     {
