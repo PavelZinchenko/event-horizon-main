@@ -119,13 +119,14 @@ namespace GameDatabase.Storage
 				{
 					_sprite = Sprite.Create(_texture, new Rect(0, 0, _texture.width, _texture.height), new Vector2(0.5f, 0.5f), _texture.width);
 					_sprite.hideFlags = HideFlags.HideAndDontSave;
+					DatabaseAssetConverters.Track(_sprite);
 				}
 
 				return _sprite;
 			}
 		}
 
-		// Resources textures are already decoded. ToSprite() uses Sprite directly and never calls this.
+		// ToSprite uses the borrowed Resources texture without decoding.
 		public byte[] LoadData() => null;
 
 		public TextureAdapter(Texture2D texture)

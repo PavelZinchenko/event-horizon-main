@@ -153,14 +153,11 @@ namespace Gui.MainMenu
         private void OnDatabaseLoaded()
         {
             var backgroundImage = _database.UiSettings.MainMenuBackgroundImage;
-            if (backgroundImage)
+            var sprite = backgroundImage ? _resourceLocator.GetSprite(backgroundImage) : null;
+            if (sprite)
             {
-                var sprite = _resourceLocator.GetSprite(backgroundImage);
                 _backgroundImage.gameObject.SetActive(true);
-                Texture2D texture = null;
-                if (sprite != null)
-                    texture = sprite.texture;
-                _backgroundImage.SetImage(texture);
+                _backgroundImage.SetImage(sprite.texture);
                 _animatedBackground.SetActive(false);
             }
             else

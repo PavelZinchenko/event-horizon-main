@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using GameDatabase.Model;
 using GameDatabase.Storage;
@@ -9,10 +10,10 @@ public static class DatabaseAssetConverters
 {
     private sealed class Cached<T> { public T Value; public byte[] Data; }
 
+    private static readonly List<UnityEngine.Object> _created = new();
     private static readonly ConditionalWeakTable<IImageData, Cached<Sprite>> _sprites = new();
     private static readonly ConditionalWeakTable<IAudioClipData, Cached<AudioClip>> _audioClips = new();
 
-    // Creates the sprite on first use and caches it per image.
     public static Sprite ToSprite(this IImageData image)
     {
         if (image == null) return null;
@@ -24,19 +25,29 @@ public static class DatabaseAssetConverters
             return new Cached<Sprite> { Value = CreateSprite(bytes), Data = bytes };
         });
 
-        if (cached.Value != null && cached.Value)
+        if (cached.Value)
             return cached.Value;
 
-        var sourceBytes = cached.Data;
-        if (sourceBytes == null)
-            sourceBytes = image.LoadData();
-        if (sourceBytes == null)
-            return cached.Value;
+        cached.Data ??= image.LoadData();
+        cached.Value = CreateSprite(cached.Data);
+        return cached.Value;
+    }
 
-        var sprite = CreateSprite(sourceBytes);
-        cached.Value = sprite;
-        cached.Data = sourceBytes;
-        return sprite;
+    public static void ReleaseAll()
+    {
+        foreach (var item in _created)
+            if (item) DestroyAsset(item);
+        _created.Clear();
+    }
+
+    internal static void Track(UnityEngine.Object item) => _created.Add(item);
+
+    private static void DestroyAsset(UnityEngine.Object item)
+    {
+        if (Application.isPlaying)
+            UnityEngine.Object.Destroy(item);
+        else
+            UnityEngine.Object.DestroyImmediate(item);
     }
 
     // Creates the audio clip on first use and caches it per clip.
@@ -54,6 +65,7 @@ public static class DatabaseAssetConverters
         if (!texture.LoadImage(data))
         {
             GameDiagnostics.Trace.LogError("Invalid texture format");
+            DestroyAsset(texture);
             return null;
         }
 
@@ -65,6 +77,8 @@ public static class DatabaseAssetConverters
         texture.hideFlags = HideFlags.HideAndDontSave;
         var sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), texture.width);
         sprite.hideFlags = HideFlags.HideAndDontSave;
+        Track(sprite);
+        Track(texture);
         return sprite;
     }
 
