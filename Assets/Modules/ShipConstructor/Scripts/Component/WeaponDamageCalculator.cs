@@ -47,8 +47,11 @@ namespace Constructor.Component
             var isDot = IsDotWeapon(weapon, ammunition);
             // TODO: statModifier.LifetimeMultiplier.Value
 
-            var damage = isDot ? new DamageInfo() : GetDPS(ammunition, 1.0f);
-            var dps = isDot ? GetContinuousDPS(ammunition) : GetDPS(ammunition, fireRate);
+            var scale = new ImpulseScale(statModifier.VelocityMultiplier.Value, statModifier.WeightMultiplier.Value,
+                statModifier.AoeRadiusMultiplier.Value);
+
+            var damage = isDot ? new DamageInfo() : GetDPS(ammunition, 1.0f, scale);
+            var dps = isDot ? GetContinuousDPS(ammunition, scale) : GetDPS(ammunition, fireRate, scale);
 
             damage = DamageInfo.Boost(damage, damageMultiplier, false);
             dps = DamageInfo.Boost(dps, damageMultiplier, false);
@@ -70,6 +73,7 @@ namespace Constructor.Component
                 Energy = ammunition.Body.EnergyCost * statModifier.EnergyCostMultiplier.Value,
                 Range = ammunition.Body.Range * statModifier.RangeMultiplier.Value,
                 BulletVelocity = ammunition.Body.Velocity * statModifier.VelocityMultiplier.Value,
+                Impulse = GetImpulse(ammunition) * statModifier.WeightMultiplier.Value,
                 AreaOfEffect = GetAoE(ammunition) * statModifier.AoeRadiusMultiplier.Value,
             };
         }
@@ -83,6 +87,18 @@ namespace Constructor.Component
                 return CalculateWeaponDamage(item.Weapon.Stats, item.Ammunition, new WeaponStatModifier());
             else
                 return CalculateWeaponDamage(item.Weapon.Stats, item.AmmunitionObsolete.Stats);
+        }
+
+        // The momentum per unit of speed, as the obsolete Impulse. The simulators drop Impulse with DamageOverTime.
+        private static float GetImpulse(Ammunition ammunition)
+        {
+            if (ammunition.ImpactType == BulletImpactType.DamageOverTime) return 0f;
+
+            var impulse = 0f;
+            foreach (var effect in ammunition.Effects)
+                if (effect.Type == ImpactEffectType.Impulse)
+                    impulse += effect.Power;
+            return impulse;
         }
 
         private static bool IsDotWeapon(in WeaponStats weapon, in Ammunition ammunition)
@@ -220,7 +236,7 @@ namespace Constructor.Component
             }
         }
 
-        private DamageInfo GetSpawnDPS(Ammunition ammunition, float fireRate, float powerMultiplier = 1.0f, int nestingLevel = 0)
+        private DamageInfo GetSpawnDPS(Ammunition ammunition, float fireRate, in ImpulseScale scale, float powerMultiplier = 1.0f, int nestingLevel = 0)
         {
             var damage = new DamageInfo();
 
@@ -238,7 +254,7 @@ namespace Constructor.Component
                 var spawnRate = GetSpawnRate(ammunition, trigger, fireRate);
 
                 if (trigger.Ammunition != null)
-                    damage += GetDPS(trigger.Ammunition, bulletPower /** quantity*/, spawnRate, nestingLevel + 1) * powerMultiplier;
+                    damage += GetDPS(trigger.Ammunition, bulletPower /** quantity*/, scale.Spawn(trigger.Size), spawnRate, nestingLevel + 1) * powerMultiplier;
             }
 
             return damage;
@@ -256,9 +272,9 @@ namespace Constructor.Component
             return 1.0f;
         }
 
-        private DamageInfo GetContinuousDPS(Ammunition ammunition, float powerMultiplier = 1.0f, int nestingLevel = 0)
+        private DamageInfo GetContinuousDPS(Ammunition ammunition, in ImpulseScale scale, float powerMultiplier = 1.0f, int nestingLevel = 0)
         {
-            var damage = GetSpawnDPS(ammunition, 0.0f, powerMultiplier, nestingLevel);
+            var damage = GetSpawnDPS(ammunition, 0.0f, scale, powerMultiplier, nestingLevel);
 
             var impactDamage = new DamageInfo();
             foreach (var effect in ammunition.Effects)
@@ -326,9 +342,9 @@ namespace Constructor.Component
             return damage;
         }
 
-        private DamageInfo GetDPS(Ammunition ammunition, float fireRate, float powerMultiplier = 1.0f, int nestingLevel = 0)
+        private DamageInfo GetDPS(Ammunition ammunition, float fireRate, in ImpulseScale scale, float powerMultiplier = 1.0f, int nestingLevel = 0)
         {
-            var damage = GetSpawnDPS(ammunition, fireRate, powerMultiplier, nestingLevel);
+            var damage = GetSpawnDPS(ammunition, fireRate, scale, powerMultiplier, nestingLevel);
 
             var impactDamage = new DamageInfo();
             foreach (var effect in ammunition.Effects)
@@ -373,6 +389,11 @@ namespace Constructor.Component
                         break;
                     case ImpactEffectType.SlowDown:
                         impactDamage.Effects |= WeaponSpecialEffect.SlowTarget;
+                        break;
+                    case ImpactEffectType.Impulse:
+                        // Nominal speed at power level 1. The simulators drop Impulse with DamageOverTime.
+                        if (ammunition.ImpactType != BulletImpactType.DamageOverTime)
+                            impactDamage.Add(ammunition.Body.Velocity * scale.Speed * effect.Power * scale.Weight * effect.Factor * powerMultiplier, effect.DamageType);
                         break;
                     case ImpactEffectType.Push:
                     case ImpactEffectType.Pull:
@@ -512,6 +533,29 @@ namespace Constructor.Component
             public float Shield;
             public float EnergyDrain;
             public WeaponSpecialEffect Effects;
+        }
+
+        // Legacy BulletStats: a spawned bullet's speed and weight multiplier scale with the trigger Size, and its speed
+        // also with the weapon's area multiplier.
+        private readonly struct ImpulseScale
+        {
+            public ImpulseScale(float speed, float weight, float area)
+            {
+                Speed = speed;
+                Weight = weight;
+                _area = area;
+            }
+
+            public float Speed { get; }
+            public float Weight { get; }
+
+            public ImpulseScale Spawn(float size)
+            {
+                var scale = size > 0 ? size : 1f;
+                return new ImpulseScale(Speed * _area * scale, Weight * scale, 1f);
+            }
+
+            private readonly float _area;
         }
 
         public struct WeaponInfo 

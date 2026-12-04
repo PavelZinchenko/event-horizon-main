@@ -153,6 +153,8 @@ namespace Combat.Factory
                     collisionBehaviour.AddAction(new DealDamageAction(effect.DamageType, effect.Power * _stats.DamageMultiplier, impactType, falloff: true));
                 else if (effect.Type == ImpactEffectType.PushFromCenterWithFalloff)
                     collisionBehaviour.AddAction(new RadialPushAction(effect.Power * _stats.EffectPowerMultiplier, impactType, falloff: true));
+                else if (effect.Type == ImpactEffectType.Impulse)
+                    AddImpulseAction(collisionBehaviour, effect, impactType);
                 else if (effect.Type == ImpactEffectType.RestoreLifetime)
                 {
                     bullet.Lifetime.Take(bullet.Lifetime.Max * effect.Factor);
@@ -170,6 +172,23 @@ namespace Combat.Factory
 
             return collisionBehaviour;
         }
+
+        // Momentum = Power × (0.5 + 0.5 × power level) × weight multiplier; the effect power multiplier does not apply.
+        // The damage factor takes the weapon damage multiplier without the power level, which is already in the momentum.
+        private void AddImpulseAction(BulletCollisionBehaviour collisionBehaviour, ImpactEffect effect, BulletImpactType impactType)
+        {
+            if (impactType == BulletImpactType.DamageOverTime)
+            {
+                if (_impulseOverTimeWarnings.Add(_ammunition.Id.Value))
+                    GameDiagnostics.Trace.LogWarning($"Ammunition {_ammunition.Id.Value}: Impulse with DamageOverTime is not supported, effect ignored");
+                return;
+            }
+
+            collisionBehaviour.AddAction(new ImpulseAction(effect.Power * _stats.MomentumMultiplier, effect.DamageType,
+                effect.Factor * _statModifier.DamageMultiplier.Value, impactType));
+        }
+
+        private static readonly HashSet<int> _impulseOverTimeWarnings = new();
 
         private Bullet CreateUnit(IBody body, IView view, GameObjectHolder gameObject, in Bullet.Options options)
         {

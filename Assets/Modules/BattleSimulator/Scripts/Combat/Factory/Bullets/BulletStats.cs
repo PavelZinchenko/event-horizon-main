@@ -63,6 +63,10 @@ namespace Combat.Factory
                         case ImpactEffectType.DrainShield:
                             capability |= WeaponCapability.DamageEnemy;
 							break;
+                        case ImpactEffectType.Impulse:
+                            if (_ammunition.Effects[i].Factor > 0 && _ammunition.ImpactType != BulletImpactType.DamageOverTime)
+                                capability |= WeaponCapability.DamageEnemy;
+                            break;
 						case ImpactEffectType.Repair:
 							capability |= WeaponCapability.RepairAlly;
 							break;
@@ -145,6 +149,7 @@ namespace Combat.Factory
         public float HitPoints { get { return _ammunition.Body.HitPoints * HitPointsMultiplier * _statModifier.HitPointsMultiplier.Value; } }
         public float DamageMultiplier { get { return PowerLevel * _statModifier.DamageMultiplier.Value; } }
         public float EffectPowerMultiplier { get { return PowerLevel * _statModifier.EffectPowerMultiplier.Value; } }
+        public float MomentumMultiplier => SizeMultiplier * _statModifier.WeightMultiplier.Value;
 
         public float GetBulletSpeed()
         {
