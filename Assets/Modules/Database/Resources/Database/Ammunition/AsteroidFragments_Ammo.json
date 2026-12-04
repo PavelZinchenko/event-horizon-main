@@ -25,11 +25,9 @@
   ],
   "Effects": [
     {
-      "Power": 0.8
-    },
-    {
-      "Type": 1,
-      "Power": 0.1
+      "Type": 22,
+      "Power": 0.1,
+      "Factor": 1.0
     }
   ]
 }

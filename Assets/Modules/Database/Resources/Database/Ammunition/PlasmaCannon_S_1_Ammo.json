@@ -35,11 +35,9 @@
       "Power": 1.0
     },
     {
-      "Power": 0.2
-    },
-    {
-      "Type": 1,
-      "Power": 0.01
+      "Type": 22,
+      "Power": 0.01,
+      "Factor": 1.0
     }
   ]
 }

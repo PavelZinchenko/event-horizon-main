@@ -32,11 +32,12 @@
   ],
   "Effects": [
     {
-      "Power": 7.65
+      "Power": 7.5
     },
     {
-      "Type": 1,
-      "Power": 0.01
+      "Type": 22,
+      "Power": 0.01,
+      "Factor": 1.0
     }
   ]
 }
