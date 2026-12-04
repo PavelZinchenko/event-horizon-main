@@ -27,6 +27,8 @@ public static class DatabaseAssetConverters
 
         if (cached.Value)
             return cached.Value;
+        if (ReferenceEquals(cached.Value, null) && cached.Data != null)
+            return null;
 
         cached.Data ??= image.LoadData();
         cached.Value = CreateSprite(cached.Data);
