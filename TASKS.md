@@ -37,6 +37,7 @@
 - [ ] CombatSimulation.Physics P3 follow-ups: measure target-spin misses, count buffer growth events (`TODO/battle_simulator_physics.md`, "P3 closure")
 - [ ] Core tractor beam redesign: a breakable rope that reels the target in; old simulator keeps the pull beam (needs owner decisions: physical or one-sided pull, break rule)
 - [ ] After the new combat simulator is done: convert mod obsolete ammunition with `AmmunitionConverter` as a migration step (`TODO/battle_simulator_ammo_mapping.md`, E5)
-- [In Progress] `Impulse` impact effect in both simulators, bullet `Weight` → controller `Inertia`, built-in data patch (#423, `TODO/impulse_effect.md`)
+- [ ] Rerun the single-player digest baseline after the `Impulse` data patch (#423, owner-approved change)
+- [ ] After the `Impulse` commits are pushed: post the closing drafts for #423, PR #629 and editor PR #25 (`.issues/423.md`, `.pull_requests/`)
 - [ ] After PR #599 merges: give the gravity bomb its own `UnitClass.GravityField` (D14)
 - [In Progress] Move TODO rules into the docs; remove TODO links (shared simulator, Event Horizon, Frontier) and shared simulator development tags (`TODO/combat_simulator_comment_cleanup.md`)

@@ -166,6 +166,7 @@ A bullet with `HitPoints` above 0 is always a `Missile` unit ([BulletFactory.cs:
 | `DamageWithFalloff` | Damage of `DamageType` × falloff | | *Dmg* |
 | `PushFromCenterWithFalloff` | Radial impulse × falloff | | *Eff* |
 | `Roll` | Spin on a new contact: angular acceleration `Power × 180 / √(target weight)` in the target's spin direction | | *Eff* |
+| `Impulse` | Bullet mass of the momentum hit, as the obsolete strike: momentum = bullet world velocity × `Power` × `(0.5 + 0.5p)` × weight multiplier. The target is pushed with it at the contact point, so an off-centre hit spins it. Missiles and shields take no push. `DamageOverTime` bullets drop the effect with a warning. | Damage of `DamageType` = \|momentum\| × `Factor`. `1` gives the obsolete strike damage, `0` a push only. | Damage: weapon damage multiplier; the power level is already in the momentum |
 
 Falloff (legacy explosions): `clamp01((R + target scale − distance) / R)`, where `R` is half the bullet scale and the distance runs between the centres. It is 1 at the centre and 0 once the target's edge leaves the radius ([ApplyExplosionDamageAction.cs](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Collision/Behaviour/Action/ApplyExplosionDamageAction.cs), `GetFalloff`). Meant for area bullets.
 
