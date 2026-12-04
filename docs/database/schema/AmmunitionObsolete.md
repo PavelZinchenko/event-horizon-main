@@ -114,9 +114,9 @@ Classes that are not beams or areas act on the first target only, then self-dest
 | `LifeTime` | `Body.Lifetime` | 0 when `Velocity` and `Range` are above 0: the flight is range / speed, also for homing classes. Beams keep `LifeTime`: it sets the flash time and the start cost. Else copy. Where `LifeTime` is an effect value (slow-down, roll, cloud, web), the effect gets it too. |
 | `Size` | `Body.Size` | `Size` × k, k from [Hit radius](#hit-radius). `Aura`: `AreaOfEffect`, because `AuraController` grows the body to 2 × its size argument. |
 | `IgnoresShipVelocity` | `Body.ParentVelocityEffect` | true → 0, false → 1. |
-| `Impulse` | `Body.Weight` | Copy, so the homing turn rate and the rocket acceleration match legacy. |
+| `Impulse` | `Controller.Inertia` | Homing classes and `UnguidedRocket`: copy, so the turn rate and the acceleration match legacy. |
 | `Recoil` | `Body.Recoil` | Copy; 0 for bound classes and `IgnoresShipVelocity` bullets, as legacy. |
-| `Impulse` (strike) | `Push` effect, impact `Damage` | Classes with a direct impulse (`Common`, `Fragment`, `Singularity`, `AcidRocket`) and `Impulse` above 0: `Push` power = `Impulse`, and `Velocity` × `Impulse` is added to the impact `Damage` effect (a new one when the damage type is not `Impact`). |
+| `Impulse` (strike) | `Impulse` effect | Classes with a direct impulse (`Common`, `Fragment`, `Singularity`, `AcidRocket`, `EmpMissile`) and `Impulse` above 0: `Power` = `Impulse`, `Factor` 1, `DamageType` `Impact`. |
 | `AreaOfEffect` | Child area bullet `Body.Size` | 2 × `AreaOfEffect`. |
 | `CoupledAmmunitionId` | `SpawnBullet` trigger | `FragBomb` only: 20 copies of the coupled record, random factor 0.75. The copy takes the parent's `Damage` and `DamageType`, and `Range` = the parent's `AreaOfEffect`. It keeps the coupled record's colour (`UseMyOwn`; white without one). |
 | `InitialPosition` | — | Dropped: no legacy code reads it. |
@@ -220,18 +220,17 @@ A `PlaySfx` composite on a bullet has size = bullet scale × trigger `Size`. An 
 
 #### Differences from legacy
 
-1. Strike damage uses `Velocity`, not the bullet's world speed, so it ignores the ship's speed.
-2. Homing flight time is range / speed; legacy flew 1.2 × that.
-3. The new factory varies the lifetime by the weapon random factor, so the range varies.
-4. `Fireworks` lose the random colour per shot.
-5. Particle prefabs (flame, cloud, energy field) are approximated. Hit shapes are circles.
-6. The area modification scales the size of acid and flame bullets.
-7. Stat modifications follow the new rules: bullet mass does not change the push, and drains do not scale with the energy cost.
-8. Charged lasers keep a fixed beam lifetime; legacy scaled it by 0.5 + 0.5 × charge.
-9. The converter gives the tractor beam no effect. The built-in record got `PullToCenter` 50 and `SlowDown` 3 by hand after the conversion.
-10. The web slows ships and drones, not missiles. It is stronger than legacy on light targets and weaker on heavy ones. Charge scales the radius and the damage of area bullets, not their lifetime.
-11. The muzzle flash size is `Body.Size`, so bullets with k ≠ 1 get a flash k times the legacy one.
-12. The AI reads the capability from the effects (`EnergySiphon` is `DamageEnemy`, `RepairRay` only `RepairAlly`), and the hit range is `Range` + body size for projectiles, so short-range bombs look shorter to the AI.
+1. Homing flight time is range / speed; legacy flew 1.2 × that.
+2. The new factory varies the lifetime by the weapon random factor, so the range varies.
+3. `Fireworks` lose the random colour per shot.
+4. Particle prefabs (flame, cloud, energy field) are approximated. Hit shapes are circles.
+5. The area modification scales the size of acid and flame bullets.
+6. Stat modifications follow the new rules: bullet mass does not change the area push, and drains do not scale with the energy cost.
+7. Charged lasers keep a fixed beam lifetime; legacy scaled it by 0.5 + 0.5 × charge.
+8. The converter gives the tractor beam no effect. The built-in record got `PullToCenter` 50 and `SlowDown` 3 by hand after the conversion.
+9. The web slows ships and drones, not missiles. It is stronger than legacy on light targets and weaker on heavy ones. Charge scales the radius and the damage of area bullets, not their lifetime.
+10. The muzzle flash size is `Body.Size`, so bullets with k ≠ 1 get a flash k times the legacy one.
+11. The AI reads the capability from the effects (`EnergySiphon` is `DamageEnemy`, `RepairRay` only `RepairAlly`), and the hit range is `Range` + body size for projectiles, so short-range bombs look shorter to the AI.
 
 *Tools/Database/Convert Obsolete Ammunition* ([AmmunitionConversionRunner.cs](../../../Assets/Modules/Database/Unity/Editor/AmmunitionConversionRunner.cs)) runs it on the built-in catalog. It writes the files in the Database Editor format, deletes the obsolete files, and copies three images the new records need. With no obsolete records it does nothing. [AmmunitionConverterTests](../../../Assets/Modules/Database/Tests/AmmunitionConverterTests.cs) convert the 81 former built-in records from a fixture.
 

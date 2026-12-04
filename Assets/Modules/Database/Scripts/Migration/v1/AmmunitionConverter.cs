@@ -60,7 +60,7 @@ namespace DatabaseMigration.v1
             _output.Add(new NewRecord(ammunition, name));
 
             ammunition.Body = CreateBody(item, prefab);
-            ammunition.Controller = CreateController(type);
+            ammunition.Controller = CreateController(item);
             ammunition.ImpactType = IsDot(type) ? BulletImpactType.DamageOverTime : BulletImpactType.HitFirstTarget;
 
             var effects = new List<ImpactEffectSerializable>();
@@ -88,7 +88,6 @@ namespace DatabaseMigration.v1
                 AttachedToParent = attached,
                 Range = item.Range,
                 Lifetime = GetLifetime(item),
-                Weight = item.Impulse,
                 // Legacy applies no recoil to attached bullets and to bullets that ignore the ship velocity.
                 Recoil = attached || item.IgnoresShipVelocity ? 0f : item.Recoil,
                 HitPoints = item.HitPoints,
@@ -112,8 +111,9 @@ namespace DatabaseMigration.v1
             return item.LifeTime;
         }
 
-        private static BulletControllerSerializable CreateController(AmmunitionClassObsolete type)
+        private static BulletControllerSerializable CreateController(AmmunitionObsoleteSerializable item)
         {
+            var type = item.AmmunitionClass;
             var controller = new BulletControllerSerializable();
             if (IsBeam(type))
             {
@@ -133,8 +133,12 @@ namespace DatabaseMigration.v1
                 controller.Type = BulletControllerType.AuraEmitter;
             }
 
+            // Legacy rockets start at 0.1 × speed and use the bullet weight for the turn rate and the acceleration.
             if (HasEngine(type))
+            {
                 controller.StartingVelocityModifier = 0.1f;
+                controller.Inertia = item.Impulse;
+            }
 
             return controller;
         }
@@ -157,19 +161,9 @@ namespace DatabaseMigration.v1
             if (type == AmmunitionClassObsolete.EnergySiphon)
                 Add(effects, ImpactEffectType.DrainEnergy, DamageType.Impact, Mul(4m, item.EnergyCost));
 
-            // StrikeAction: push = bullet velocity × weight, plus impact damage of the same size. Legacy used the bullet's
-            // world speed for the damage.
-            if (HasDirectImpulse(type) && item.Impulse > 0)
-            {
-                var strike = Mul(item.Velocity, item.Impulse);
-                var damage = effects.Find(effect => effect.Type == ImpactEffectType.Damage && effect.DamageType == DamageType.Impact);
-                if (damage != null)
-                    damage.Power = Add(damage.Power, strike);
-                else
-                    Add(effects, ImpactEffectType.Damage, DamageType.Impact, strike);
-
-                Add(effects, ImpactEffectType.Push, DamageType.Impact, item.Impulse);
-            }
+            // StrikeAction: push = bullet velocity × weight, plus impact damage of the same size. Factor 1 gives the legacy damage.
+            if (HasDirectImpulse(type))
+                Add(effects, ImpactEffectType.Impulse, DamageType.Impact, item.Impulse, 1f);
 
             if (type == AmmunitionClassObsolete.DroneControl)
                 effects.Add(new ImpactEffectSerializable { Type = ImpactEffectType.CaptureDrones });
@@ -507,7 +501,6 @@ namespace DatabaseMigration.v1
         private static float Mul(decimal a, float b) => (float)(a * (decimal)b);
         private static float Mul(float a, decimal b) => (float)((decimal)a * b);
         private static float Div(float a, decimal b) => (float)Math.Round((decimal)a / b, 6);
-        private static float Add(float a, float b) => (float)((decimal)a + (decimal)b);
 
         #region Legacy class rules (AmmunitionClassExtensions)
 
@@ -597,7 +590,8 @@ namespace DatabaseMigration.v1
         private static bool HasDirectImpulse(AmmunitionClassObsolete type)
         {
             return type == AmmunitionClassObsolete.Common || type == AmmunitionClassObsolete.Fragment ||
-                type == AmmunitionClassObsolete.Singularity || type == AmmunitionClassObsolete.AcidRocket;
+                type == AmmunitionClassObsolete.Singularity || type == AmmunitionClassObsolete.AcidRocket ||
+                type == AmmunitionClassObsolete.EmpMissile;
         }
 
         private static bool CanBeDisarmed(AmmunitionClassObsolete type)

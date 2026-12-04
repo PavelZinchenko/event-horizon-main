@@ -72,18 +72,19 @@ namespace GameDatabase.Tests
         }
 
         [Test]
-        public void CommonBulletGetsStrikeDamageAndPush()
+        public void CommonBulletGetsImpulse()
         {
             // PlasmaCannon_S_1: heat 1, impulse 0.01, speed 20, prefab Energy1 (k 1.2).
             var item = Find(ConvertAll(), 48);
             Assert.AreEqual(BulletControllerType.Projectile, item.Controller.Type);
             Assert.AreEqual(0.6f, item.Body.Size);
             Assert.AreEqual(0f, item.Body.Lifetime);
-            Assert.AreEqual(0.01f, item.Body.Weight);
-            Assert.AreEqual(3, item.Effects.Length);
+            Assert.AreEqual(0f, item.Body.Weight);
+            Assert.AreEqual(0f, item.Controller.Inertia);
+            Assert.AreEqual(2, item.Effects.Length);
             AssertEffect(item.Effects[0], ImpactEffectType.Damage, DamageType.Heat, 1f);
-            AssertEffect(item.Effects[1], ImpactEffectType.Damage, DamageType.Impact, 0.2f);
-            AssertEffect(item.Effects[2], ImpactEffectType.Push, DamageType.Impact, 0.01f);
+            AssertEffect(item.Effects[1], ImpactEffectType.Impulse, DamageType.Impact, 0.01f);
+            Assert.AreEqual(1f, item.Effects[1].Factor);
 
             var hit = item.Triggers.Single(trigger => trigger.Condition == BulletTriggerCondition.Hit);
             Assert.AreEqual(1, hit.VisualEffect);
@@ -98,6 +99,8 @@ namespace GameDatabase.Tests
             var item = Find(output, 38);
             Assert.AreEqual(BulletControllerType.Homing, item.Controller.Type);
             Assert.AreEqual(0.1f, item.Controller.StartingVelocityModifier);
+            Assert.AreEqual(0.2f, item.Controller.Inertia);
+            Assert.AreEqual(0f, item.Body.Weight);
             Assert.AreEqual(0.3f, item.Body.Size);
             Assert.AreEqual(3, item.Body.HitPoints);
             Assert.AreEqual(0, item.Effects.Length);
@@ -142,7 +145,8 @@ namespace GameDatabase.Tests
             Assert.AreNotEqual(48, fragment.Id);
             Assert.AreEqual(10f, fragment.Body.Range);
             Assert.AreEqual(2, fragment.Effects.Length);
-            AssertEffect(fragment.Effects[0], ImpactEffectType.Damage, DamageType.Impact, 6.2f);
+            AssertEffect(fragment.Effects[0], ImpactEffectType.Damage, DamageType.Impact, 6f);
+            AssertEffect(fragment.Effects[1], ImpactEffectType.Impulse, DamageType.Impact, 0.01f);
         }
 
         [Test]
