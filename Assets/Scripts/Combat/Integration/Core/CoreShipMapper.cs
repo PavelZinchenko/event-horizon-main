@@ -416,13 +416,13 @@ namespace Combat.Integration.Core
                     return new WormTailDefinition(NonNegative(device.Power), System.Math.Max(1, (int)System.Math.Round(device.Size)),
                         NonNegative(device.Cooldown), device.Offset.x, device.Offset.y,
                         IsSegment2(device) ? Segment2Radius : SegmentRadius);
-                // Legacy StealthDevice: EnergyConsumption once per use, Cooldown from its end; SuperStealth survives
-                // contacts (phase 5, step 9b).
+                // Legacy StealthDevice: EnergyConsumption once per use, Cooldown from its end, Lifetime as the limit (0: none);
+                // SuperStealth survives contacts (phase 5, step 9b).
                 case DeviceClass.Stealth:
                 case DeviceClass.SuperStealth:
                     activationCost = NonNegative(device.EnergyConsumption);
                     return new StealthDefinition(activationCost, NonNegative(device.Cooldown),
-                        device.DeviceClass == DeviceClass.Stealth);
+                        device.DeviceClass == DeviceClass.Stealth, NonNegative(device.Lifetime));
                 // Legacy AcceleratorDevice: max(1, EnergyConsumption x EngineEnergyConsumption) per second while held,
                 // Cooldown from its end, Power on propulsion and velocity (phase 5, step 9c). Legacy ActivationCost is 0.
                 case DeviceClass.Accelerator:

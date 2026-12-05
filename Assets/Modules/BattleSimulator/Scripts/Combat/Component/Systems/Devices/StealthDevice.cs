@@ -19,6 +19,7 @@ namespace Combat.Component.Systems.Devices
 
             _ship = ship;
             _energyCost = deviceSpec.EnergyConsumption;
+            _lifetime = deviceSpec.Lifetime;
             _invulnerability = invulnerability;
         }
 
@@ -90,8 +91,15 @@ namespace Combat.Component.Systems.Devices
 
         protected override void OnUpdatePhysics(float elapsedTime)
         {
-            if (Active && CanBeActivated && !_isEnabled && _ship.Stats.Energy.TryGet(_energyCost))
+            if (_isEnabled)
             {
+                // Lifetime 0 means no limit
+                if (_lifetime > 0 && (_timeLeft -= elapsedTime) <= 0)
+                    Deactivate();
+            }
+            else if (Active && CanBeActivated && _ship.Stats.Energy.TryGet(_energyCost))
+            {
+                _timeLeft = _lifetime;
                 Activate();
             }
         }
@@ -111,7 +119,9 @@ namespace Combat.Component.Systems.Devices
         }
 
         private bool _isEnabled;
+        private float _timeLeft;
         private float _opacity = 1.0f;
+        private readonly float _lifetime;
         private readonly bool _invulnerability;
         private readonly float _energyCost;
         private readonly IShip _ship;

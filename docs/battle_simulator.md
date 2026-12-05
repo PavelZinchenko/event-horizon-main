@@ -394,7 +394,7 @@ Every platform has a shot cooldown of 0.04 s. The drone bay platform has 0.4 s. 
 | `GravityGenerator` | `GravityGenerator` | Spawns a 0.5 s gravity bomb that pushes units away and destroys missiles and bolts. |
 | `PointDefense` | `PointDefenseSystem` + `PointDefenseAction` | Creates a `PointDefenseShield` unit that disarms enemy missiles and bolts in range and damages drones. |
 | `RepairBot` | `RepairSystem` + `RepairBotAction` | Keeps a `RepairBot` alive. It repairs `Power % of max armor` per second while active. |
-| `Stealth`, `SuperStealth` | `StealthDevice` | Target priority `None` and low opacity. A hit or most other systems end it. `SuperStealth` is not ended by hits. |
+| `Stealth`, `SuperStealth` | `StealthDevice` | Target priority `None` and low opacity. A hit or most other systems end it. `SuperStealth` is not ended by hits. A positive `Lifetime` ends it after that time; 0 means no limit. |
 | `Teleporter` | `TeleporterDevice` | Jumps forward by `Range` and stops the ship. |
 | `TeleporterV2` | `WarpDrive` | Fast flight for `Range / Power` seconds while invulnerable and transparent. Ships with a `WormTail` device jump instantly instead. |
 | `TimeMachine` | `InfinityStone` | When armor reaches zero (or on use), restores energy, armor, and shield and grants invulnerability for `Lifetime`. |
