@@ -22,6 +22,9 @@ namespace Services.Resources
         {
             if (_database != null)
                 _database.DatabaseLoading -= OnDatabaseLoading;
+
+            // HideAndDontSave assets outlive Play Mode in the editor.
+            DatabaseAssetConverters.ReleaseAll();
         }
 
         private void OnDatabaseLoading(IDataStorage _) => DatabaseAssetConverters.ReleaseAll();

@@ -25,13 +25,10 @@ public static class DatabaseAssetConverters
             return new Cached<Sprite> { Value = CreateSprite(bytes), Data = bytes };
         });
 
-        if (cached.Value)
-            return cached.Value;
-        if (ReferenceEquals(cached.Value, null) && cached.Data != null)
-            return null;
+        // A real null is a failed load and stays cached. Only a destroyed sprite is rebuilt.
+        if (!ReferenceEquals(cached.Value, null) && !cached.Value)
+            cached.Value = CreateSprite(cached.Data);
 
-        cached.Data ??= image.LoadData();
-        cached.Value = CreateSprite(cached.Data);
         return cached.Value;
     }
 
