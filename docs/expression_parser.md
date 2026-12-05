@@ -72,7 +72,7 @@ This section describes the code, not the upstream README.
 | Number | Digits with an optional decimal part, for example `12`, `0.25`, or `.5`. No exponent: `1e3` fails. The invariant culture is used. For the type of a literal, see [Variant values](#variant-values). |
 | `TRUE`, `FALSE` | Boolean constants. Upper case only. |
 | Variable | Starts with a letter or `_`, then letters, digits, or `_`. Case-sensitive. |
-| Function call | `NAME(arg, ...)`. The name is a letter followed by letters or digits. An underscore is not allowed in a function name ([EP1](issues/expression_parser.md#ep1-random_int-cannot-be-called)). Built-in names are upper case and case-sensitive. |
+| Function call | `NAME(arg, ...)`. The name is a letter followed by letters, digits, or underscores. Built-in names are upper case and case-sensitive. |
 | Whitespace | Allowed around operators and operands. |
 
 ### Operators
@@ -109,11 +109,14 @@ A value is true when it is not zero.
 | `ATAN2(y, x)` | 2 | Float, radians, the angle of the point (`x`, `y`). The code names the parameters `x, y`, but passes them to `Math.Atan2(y, x)` in that order. |
 | `RAD2DEG(a)`, `DEG2RAD(a)` | 1 | Float. |
 | `RANDOM(a, b)` | 2 | Float from the parser's `IRandomSource` (`IRandomSource.Range(a, b)`). Both ends are included. |
-| `RANDOM_INT(a, b)` | 2 | Declared, but cannot be called ([EP1](issues/expression_parser.md#ep1-random_int-cannot-be-called)). |
+| `RANDOM_INT(a, b)` | 2 | Integer from `IRandomSource.Range(a, b)`. The upper end is excluded. |
+| `RANDOM_ONCE(a, b)` | 2 | Inside a `RandomOnceScope`, a value from `a` to `b` that is fixed for the scope seed and the call. Outside a scope, the same as `RANDOM`. |
 
 Any other name followed by `(` is an external function. The context resolves it when the formula is bound.
 
 `RANDOM` uses the `IRandomSource` that the parser receives in its constructor. The database passes `RandomStateSource.Shared`, a PCG generator seeded from the tick count ([RandomStateSource.cs](../Assets/Modules/Database/Scripts/Expression/RandomStateSource.cs)). It does not use the game's seeded random generators, so a formula that uses `RANDOM` gives a different value on each call. A parser created without a source uses `SystemRandomSource.Shared`.
+
+`RANDOM_ONCE` reads the seed of the innermost `RandomOnceScope` on the current thread ([RandomOnceScope.cs](../Assets/ExpressionParser/Runtime/RandomOnceScope.cs)). The value is a hash of the seed and a call-site number. Each call gets its own number when the formula is compiled, so two calls give independent values, and an `IF` branch that changes does not shift later calls. The same seed gives the same values on every evaluation. `ParametricController` opens a scope with a seed per bullet, so the value stays fixed for the bullet's life. Outside a scope `RANDOM_ONCE` calls `IRandomSource.Range`, so `RandomStateSource.Probe` counts it as a `RANDOM` call.
 
 ## Variant values
 

@@ -4,13 +4,13 @@ This file records problems in the `Assets/ExpressionParser/` submodule and in th
 
 The analysis was done on 2026-10-12. The runtime sources were compiled outside Unity with a stub for `Mathf` and `Random`, and each formula below was evaluated with `VariantExpressionParser`. Severity is High, Medium, or Low. Status is **Confirmed** (reproduced or the code path is certain), **Confirmed (latent)** (certain, but no built-in formula triggers it), or **Plausible** (depends on data or callers that were not checked).
 
-No formula in the built-in database (`Assets/Modules/Database/Resources/Database/`) triggers EP1, EP2, or EP3. The built-in data uses only `RANDOM(0, 360)` from the functions that the fork added. The risk is in mods.
+No formula in the built-in database (`Assets/Modules/Database/Resources/Database/`) triggers EP2 or EP3. The built-in data uses only `RANDOM(0, 360)` from the functions that the fork added. The risk is in mods.
 
 ## Defects
 
 ### EP1. `RANDOM_INT` cannot be called
 
-**Severity:** Medium. **Status:** Confirmed (latent).
+**Severity:** Medium. **Status:** Fixed (2026-12-05). Function names now allow `_` after the first letter; `RandomTests` covers `RANDOM_INT` and an external name with `_`.
 
 **Where.** The function grammar reads a letter followed by letters or digits ([ExpressionParser.cs:114](../../Assets/ExpressionParser/Runtime/ExpressionParser.cs#L114)). `MakeFunction` has a `RANDOM_INT` case ([line 272](../../Assets/ExpressionParser/Runtime/ExpressionParser.cs#L272)) that the grammar can never produce.
 
@@ -117,6 +117,6 @@ It also lists none of the functions from `SIN` to `RANDOM_INT`.
 
 **Where.** [Tests/](../../Assets/ExpressionParser/Tests/), [IntExpressionParser.cs](../../Assets/ExpressionParser/Runtime/IntExpressionParser.cs).
 
-**Failure.** `ParserTests` covers the float parser, which the game does not use. `VariantTests` has seven literal and addition cases. No test covers `Variant` division, comparison, external functions, or any function that the fork added. EP1 to EP5 would each fail a one-line test. `IntExpressionParser` has no caller, and ten of its operations throw `NotImplementedException`.
+**Failure.** `ParserTests` covers the float parser, which the game does not use. `VariantTests` has seven literal and addition cases. No test covers `Variant` division, comparison, external functions, or any function that the fork added. EP2 to EP5 would each fail a one-line test. `IntExpressionParser` has no caller, and ten of its operations throw `NotImplementedException`.
 
 **Fix.** Move the parser tests to `VariantExpressionParser`. Delete `IntExpressionParser`, or implement it.

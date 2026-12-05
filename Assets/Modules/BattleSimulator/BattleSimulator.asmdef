@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "Localization.Abstractions",
+        "CodeWriter.ExpressionParser",
         "Zenject",
         "Database",
         "Database.Unity",

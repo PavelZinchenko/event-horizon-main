@@ -10,6 +10,9 @@
 - [ ] Emit enum `default` values as `Enum.Value`, not a quoted string, in game serializable DTOs
 - [ ] Parse expression `minvalue`/`maxvalue` as floats for `float` results
 
+## Open (expression parser — `docs/expression_parser.md`)
+- [ ] Unity check of `RANDOM_ONCE`: `BattleSimulator` compiles; a Parametric bullet keeps its value (#605)
+
 ## Open (plugins — `docs/plugins.md`)
 - [ ] Frontier: avatar errors — Game Center `TrySetResult(null)`, `SettingsAccount` catch; pin UniTask to `#2.5.11` (`TODO/plugin_removal.md`, "Frontier follow-up")
 
