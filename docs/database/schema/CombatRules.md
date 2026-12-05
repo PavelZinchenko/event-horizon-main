@@ -31,7 +31,7 @@ The record also has the [common fields](index.md#common-fields). The expressions
 | `ExpCondition` | enum [RewardCondition](enums.md#other-quest-enums) | `Default` | When the player gets experience. |
 | `ShipSelection` | enum [PlayerShipSelectionMode](enums.md#other-quest-enums) | `Default` | How the player changes ships. `Default` becomes `NoRetreats` unless the player can retreat (see [Retreat](#retreat)). |
 | `DisableSkillBonuses` | bool | | The player fleet fights without skill bonuses ([CombatModelBuilder.cs:52](../../../Assets/Scripts/Combat/Domain/CombatModelBuilder.cs#L52)). It also allows retreat. |
-| `DisableRandomLoot` | bool | | No random loot from destroyed ships. Special rewards of the battle stay ([CombatReward.cs:57](../../../Assets/Scripts/Combat/Domain/CombatReward.cs#L57)). |
+| `DisableRandomLoot` | bool | | No random loot from destroyed ships. Special rewards of the battle and [build loot](ShipBuild.md#build-loot) stay ([CombatReward.cs:62](../../../Assets/Scripts/Combat/Domain/CombatReward.cs#L62)). |
 | `DisableAsteroids` | bool | | No asteroids. Otherwise 10 asteroids spawn, with hit points scaled by the enemy level of the star ([CombatManager.cs:66](../../../Assets/Scripts/Combat/Manager/CombatManager.cs#L66)). |
 | `DisablePlanet` | bool | | No background planet. |
 | `NextEnemyButton` | bool | `true` | No effect. The button follows the reinforcement rule instead ([DB11](../../issues/database.md#db11-schema-fields-without-runtime-effect)). |

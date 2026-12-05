@@ -40,6 +40,7 @@ namespace GameDatabase.DataModel
 			ExtendedLayout = serializable.ExtendedLayout;
 			RandomColor = serializable.RandomColor;
 			Satellites = new ImmutableCollection<SatelliteBuild>(serializable.Satellites?.Select(item => loader.GetSatelliteBuild(new ItemId<SatelliteBuild>(item), true)));
+			Loot = loader?.GetLoot(new ItemId<LootModel>(serializable.Loot)) ?? LootModel.DefaultValue;
 
 			OnDataDeserialized(serializable, loader);
 		}
@@ -57,6 +58,7 @@ namespace GameDatabase.DataModel
 		public bool ExtendedLayout { get; private set; }
 		public bool RandomColor { get; private set; }
 		public ImmutableCollection<SatelliteBuild> Satellites { get; private set; }
+		public LootModel Loot { get; private set; }
 
 		public static ShipBuild DefaultValue { get; private set; }
 	}

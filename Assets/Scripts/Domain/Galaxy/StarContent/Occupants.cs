@@ -95,7 +95,7 @@ namespace Galaxy.StarContent
                 return Model.Factories.Fleet.Common(level, starId + _random.Seed, _database);
         }
 
-        public ICombatModel CreateCombatModel(int starId)
+        public ICombatModel CreateCombatModel(int starId, QuestBattleContext quest = null)
 		{
 		    if (!IsExists(starId))
 		        throw new System.InvalidOperationException();
@@ -107,6 +107,7 @@ namespace Galaxy.StarContent
 		    builder.PlayerFleet = Model.Factories.Fleet.Player(_playerFleet, _database);
 		    builder.EnemyFleet = CreateFleet(starId);
             builder.Rules = _database.CombatSettings.DefaultCombatRules;
+            builder.Quest = quest;
 
             if (region.Id > Region.PlayerHomeRegionId)
 		    {
@@ -137,7 +138,7 @@ namespace Galaxy.StarContent
 			public bool CanBeAggressive { get { return _occupants.CanBeAggressive(_starId); } }
 			public bool IsAggressive { get { return _occupants.IsAggressive(_starId); } }
 		    public IFleet CreateFleet() { return _occupants.CreateFleet(_starId); }
-		    public ICombatModel CreateCombatModel() { return _occupants.CreateCombatModel(_starId); }
+		    public ICombatModel CreateCombatModel(QuestBattleContext quest) { return _occupants.CreateCombatModel(_starId, quest); }
             public void Attack() { _occupants.Attack(_starId); }
 		    public void Suppress(bool destroy) { _occupants.Suppress(_starId, destroy); }
 

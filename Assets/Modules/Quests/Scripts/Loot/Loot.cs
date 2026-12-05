@@ -6,6 +6,7 @@ using GameDatabase;
 using GameDatabase.DataModel;
 using GameDatabase.Enums;
 using GameDatabase.Extensions;
+using Services.Localization;
 
 namespace Domain.Quests
 {
@@ -52,12 +53,18 @@ namespace Domain.Quests
     public class Loot : ILoot, ILootContentFactory<IEnumerable<LootItem>>
     {
         public Loot(LootModel loot, QuestInfo questInfo, ILootItemFactory lootItemFactory, IRequirementCache requirementCache, IDatabase database)
+            : this(loot, questInfo, questInfo.Seed, lootItemFactory, requirementCache, database)
+        {
+        }
+
+        // The seed replaces questInfo.Seed for random rolls only; requirements still use questInfo.
+        public Loot(LootModel loot, QuestInfo questInfo, int seed, ILootItemFactory lootItemFactory, IRequirementCache requirementCache, IDatabase database)
         {
             _lootItemFactory = lootItemFactory;
             _database = database;
             _loot = loot;
             _questInfo = questInfo;
-            _random = new System.Random(questInfo.Seed + loot.Id.Value);
+            _random = new System.Random(seed + loot.Id.Value);
             _requirementCache = requirementCache;
         }
 
@@ -255,5 +262,25 @@ namespace Domain.Quests
         }
 
         private readonly string _message;
+    }
+
+    // Treats every non-empty requirement as not met. Ship build loot uses it outside quest battles.
+    public class NotMetRequirementCache : IRequirementCache
+    {
+        public INodeRequirements Get(Requirement requirement, QuestInfo context)
+        {
+            return requirement.Type == RequirementType.Empty ? EmptyRequirements.Instance : NotMetRequirements.Instance;
+        }
+
+        public static readonly NotMetRequirementCache Instance = new();
+
+        private class NotMetRequirements : INodeRequirements
+        {
+            public bool IsMet => false;
+            public string GetDescription(ILocalization localization) => string.Empty;
+            public int BeaconPosition => -1;
+
+            public static readonly NotMetRequirements Instance = new();
+        }
     }
 }

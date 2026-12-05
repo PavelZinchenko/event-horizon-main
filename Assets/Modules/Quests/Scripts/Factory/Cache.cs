@@ -93,9 +93,10 @@ namespace Domain.Quests
 
     public class EnemyCache : IEnemyCache
     {
-        public EnemyCache(IDatabase database)
+        public EnemyCache(IDatabase database, IRequirementCache requirementCache)
         {
             _factory = new FleetFactory(database);
+            _requirementCache = requirementCache;
         }
 
         public QuestEnemyData Get(Fleet enemy, QuestInfo questInfo)
@@ -107,7 +108,7 @@ namespace Domain.Quests
             QuestEnemyData value;
             if (!_cache.TryGetValue(key, out value))
             {
-                value = _factory.CreateCombatPlan(enemy, questInfo);
+                value = _factory.CreateCombatPlan(enemy, questInfo, _requirementCache);
                 _cache.Add(key, value);
             }
 
@@ -116,6 +117,7 @@ namespace Domain.Quests
 
         private readonly Dictionary<Key<Fleet>, QuestEnemyData> _cache = new();
         private readonly FleetFactory _factory;
+        private readonly IRequirementCache _requirementCache;
     }
 
     public class LootCache : ILootCache

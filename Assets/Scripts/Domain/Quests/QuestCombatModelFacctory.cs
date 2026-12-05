@@ -36,6 +36,7 @@ namespace Domain.Quests
 			builder.PlayerFleet = Model.Factories.Fleet.Player(_playerFleet, _database);
 			builder.Rules = enemyData.Rules ?? _database.CombatSettings.DefaultCombatRules;
             builder.StarLevel = enemyData.StarLevel;
+			builder.Quest = enemyData.Quest;
 
 			var loot = specialLoot?.Items.Select(item => CommonProduct.Create(item.Type, item.Quantity));
 

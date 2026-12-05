@@ -294,14 +294,14 @@ namespace GameStateMachine.States
             StartCombat(_questCombatModelFacctory.CreateCombatModel(enemyData, specialLoot));
         }
 
-        public void AttackOccupants(int starId)
+        public void AttackOccupants(int starId, QuestBattleContext quest)
         {
-			StartCombat(_starData.GetOccupant(starId).CreateCombatModel());
+			StartCombat(_starData.GetOccupant(starId).CreateCombatModel(quest));
         }
 
-		public void AttackStarbase(int starId)
+		public void AttackStarbase(int starId, QuestBattleContext quest)
 		{
-			StartCombat(_starData.GetStarbase(starId).CreateCombatModel());
+			StartCombat(_starData.GetStarbase(starId).CreateCombatModel(quest));
 		}
 
 		public void StartTrading(ILoot merchantItems)

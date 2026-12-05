@@ -14,6 +14,7 @@
 - [ ] Frontier: avatar errors — Game Center `TrySetResult(null)`, `SettingsAccount` catch; pin UniTask to `#2.5.11` (`TODO/plugin_removal.md`, "Frontier follow-up")
 
 ## Open (quests — `docs/quests.md`)
+- [ ] Post the `ShipBuild.Loot` comment and close the duplicate (#235, #617; `.issues/617.md`)
 - [ ] Investigate: a quest beacon stays after its quest completes and lets the player start the quest again
 
 ## Planned (battle simulator — `docs/issues/battle_simulator.md`)

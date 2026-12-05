@@ -15,6 +15,7 @@ namespace Domain.Quests
         public int StarLevel;
         public int EnemyLevel;
         public int Seed;
+        public QuestBattleContext Quest;
     }
 
     public class FleetFactory
@@ -26,7 +27,7 @@ namespace Domain.Quests
             _database = database;
         }
 
-        public QuestEnemyData CreateCombatPlan(Fleet enemy, QuestInfo questInfo)
+        public QuestEnemyData CreateCombatPlan(Fleet enemy, QuestInfo questInfo, IRequirementCache requirementCache)
         {
             var enemyLevel = Math.Max(0, questInfo.Level + enemy.LevelBonus);
 
@@ -36,20 +37,8 @@ namespace Domain.Quests
                 Rules = enemy.CombatRules,
                 StarLevel = questInfo.Level,
                 EnemyLevel = enemyLevel,
-                Seed = questInfo.Seed
-            };
-        }
-
-        public QuestEnemyData CreateCombatPlan(Fleet enemy, Faction faction, int level, int seed)
-        {
-            var enemyLevel = Math.Max(0, level + enemy.LevelBonus);
-            return new QuestEnemyData
-            {
-                EnemyFleet = CreateFleet(enemy, faction, enemyLevel, seed),
-                Rules = enemy.CombatRules,
-                StarLevel = level,
-                EnemyLevel = enemyLevel,
-                Seed = seed
+                Seed = questInfo.Seed,
+                Quest = new QuestBattleContext(questInfo, requirementCache)
             };
         }
 

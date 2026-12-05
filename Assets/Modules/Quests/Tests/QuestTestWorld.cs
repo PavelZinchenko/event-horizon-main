@@ -298,8 +298,8 @@ namespace Quests.Tests
         }
 
         public void StartCombat(QuestEnemyData enemyData, ILoot specialLoot) => Open("combat", "combat");
-        public void AttackStarbase(int starId) => Open("combat", $"attack starbase {starId}");
-        public void AttackOccupants(int starId) => Open("combat", $"attack occupants {starId}");
+        public void AttackStarbase(int starId, QuestBattleContext quest) => Open("combat", $"attack starbase {starId}");
+        public void AttackOccupants(int starId, QuestBattleContext quest) => Open("combat", $"attack occupants {starId}");
         public void SuppressOccupants(int starId, bool destroy) => Calls.Add($"suppress occupants {starId} {destroy}");
         public void StartTrading(ILoot merchantItems) => Open("market", "trade");
         public void Retreat() => Open("retreat", "retreat");

@@ -7,8 +7,8 @@ namespace Domain.Quests
     {
         void ShowUiDialog(IUserInteraction userInteraction);
         void StartCombat(QuestEnemyData enemyData, ILoot specialLoot);
-		void AttackStarbase(int starId);
-		void AttackOccupants(int starId);
+		void AttackStarbase(int starId, QuestBattleContext quest);
+		void AttackOccupants(int starId, QuestBattleContext quest);
 		void SuppressOccupants(int starId, bool destroy);
         void StartTrading(ILoot merchantItems);
         void Retreat();

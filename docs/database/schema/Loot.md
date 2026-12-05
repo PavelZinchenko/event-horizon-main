@@ -38,6 +38,7 @@ The `LootContent` and `LootItem` fields and types are on [Shared structures](str
 | Quest node `AttackFleet` | Extra battle reward. | [QuestCombatModelFacctory.cs:40](../../../Assets/Scripts/Domain/Quests/QuestCombatModelFacctory.cs#L40) |
 | Quest node `ShowDialog` | Item preview in the dialog. | [TextNode.cs](../../../Assets/Modules/Quests/Scripts/Nodes/TextNode.cs) |
 | Requirement `HaveItemById` | The player can give away every item ([structures](structures.md#requirement)). | [ItemsRequirements.cs](../../../Assets/Modules/Quests/Scripts/Requirements/ItemsRequirements.cs) |
+| `ShipBuild.Loot` | Extra loot for each destroyed enemy ship of the build ([ShipBuild: Build loot](ShipBuild.md#build-loot)). | [CombatReward.cs:73](../../../Assets/Scripts/Combat/Domain/CombatReward.cs#L73) |
 | `GalaxySettings.StartingInventory` | Given once when a new game starts. | [StartingNewGameState.cs:56](../../../Assets/Scripts/GameStateMachine/States/StartingNewGameState.cs#L56) |
 | `Character.Inventory` | Not read ([DB11](../../issues/database.md#db11-schema-fields-without-runtime-effect)). | |
 
@@ -45,7 +46,7 @@ The `HaveItem` requirement and the [DebugSettings](DebugSettings.md) codes hold 
 
 ### Random choices
 
-The loot builds its item list once, on first use, with a generator seeded by quest seed + loot ID ([Loot.cs:59](../../../Assets/Modules/Quests/Scripts/Loot/Loot.cs#L59)). The level is the quest level, and the faction is the quest region's faction. A wrapped loot (ID −1) uses quest seed − 1. The starting inventory and debug codes have no quest: seed −1, level 0, the neutral faction, and star 0.
+The loot builds its item list once, on first use, with a generator seeded by quest seed + loot ID ([Loot.cs:67](../../../Assets/Modules/Quests/Scripts/Loot/Loot.cs#L67)). Build loot replaces the quest seed with star ID + ship index. The level is the quest level, and the faction is the quest region's faction. A wrapped loot (ID −1) uses quest seed − 1. The starting inventory and debug codes have no quest: seed −1, level 0, the neutral faction, and star 0.
 
 Inside one quest, every node and requirement that names the same loot record shares one item list ([Quest: Loot in a quest](Quest.md#loot-in-a-quest)). Two different loot records with the same content give different items, because the seed includes the ID.
 

@@ -33,6 +33,7 @@ The record also has the [common fields](index.md#common-fields).
 | `ExtendedLayout` | bool | | Converts every customizable cell around the layout into a hull cell (see [ExtendedLayout](#extendedlayout)). |
 | `RandomColor` | bool | | Gives each ship a random hue and a saturation of up to 0.25 ([CommonShip.cs:38](../../../Assets/Modules/ShipConstructor/Scripts/Ships/CommonShip.cs#L38)). |
 | `Satellites` | ref list [SatelliteBuild](SatelliteBuild.md) | | Satellites by hull mount point index: 0 is the left slot, 1 the right slot. A missing or disabled build fails the load. The game does not check the satellite size here. |
+| `Loot` | ref [Loot](Loot.md) | | Extra loot for each destroyed enemy ship of this build (see [Build loot](#build-loot)). |
 | `LeftSatelliteBuild`, `RightSatelliteBuild` | ref [SatelliteBuild](SatelliteBuild.md) | obsolete | Old fixed slots. Migration 1.7 → 1.8 moves them into `Satellites`. It drops empty, missing, and disabled builds, so a lone right build becomes index 0. |
 | `NotAvailableInGame` | bool | obsolete | Old flag. Migration 1.2 → 1.3 derives `AvailableForEnemy` (not this flag and the hull is not `Unique`) and `AvailableForPlayer` (not this flag and `DifficultyClass` is `Default`) ([DatabaseUpgrader_2_3.cs:20](../../../Assets/Modules/Database/Scripts/Migration/v1/DatabaseUpgrader_2_3.cs#L20)). 7 built-in records still carry it. |
 
@@ -96,6 +97,17 @@ An enemy ship keeps the class as `ExtraThreatLevel` ([EnemyShip.cs:12](../../../
 | Arena | A ship with a class cannot join the arena. | [ShipValidator.cs:13](../../../Assets/Modules/ShipConstructor/Scripts/Ships/ShipValidator.cs#L13) |
 | UI | Class badge in fleet and combat lists. | [FleetPanel.cs:47](../../../Assets/Scripts/Gui/Quests/FleetPanel.cs#L47) |
 | Drones | `ShipBuilder` multiplies damage, armor, and shield by `1 + 0.5 × class`, but the drone bay overwrites all three. No effect. | [ShipBuilder.cs:22](../../../Assets/Modules/ShipConstructor/Scripts/Builder/ShipBuilder.cs#L22), [DB15.14](../../issues/database.md#db15-smaller-defects) |
+
+### Build loot
+
+`CombatReward` adds the `Loot` of each destroyed enemy ship to the normal combat loot ([CombatReward.cs:73](../../../Assets/Scripts/Combat/Domain/CombatReward.cs#L73)). The ship keeps its build as `EnemyShip.Build`.
+
+1. The loot drops only when `CombatRules.LootCondition` allows loot. `DisableRandomLoot` does not turn it off.
+2. Each destroyed ship drops it once. Ships that survive or retreat drop nothing.
+3. The random seed is star ID + the ship's index in the enemy fleet, plus the loot ID ([Loot: Random choices](Loot.md#random-choices)).
+4. In a quest battle, the level, faction, and item requirements come from the quest that started the battle. This covers `AttackFleet`, `AttackOccupants`, and `AttackStarbase` nodes. Requirements that depend on a quest (for example `TimeSinceQuestStart`) refer to that quest, not to the build.
+5. In any other battle, the level and faction come from the current star. Every item requirement that is not empty is not met, so those items never drop ([NotMetRequirementCache](../../../Assets/Modules/Quests/Scripts/Loot/Loot.cs#L268)).
+6. Drones, planet exploration, and online duels give no build loot.
 
 ### ExtendedLayout
 

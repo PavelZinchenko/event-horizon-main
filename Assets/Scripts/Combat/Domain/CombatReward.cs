@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Constructor.Ships;
+using Domain.Quests;
 using Economy.Products;
 using GameModel;
 using GameModel.Quests;
@@ -54,6 +56,9 @@ namespace Combat.Domain
                 foreach (var item in combatModel.SpecialRewards)
                     yield return item;
 
+            foreach (var item in CreateShipBuildLoot(combatModel, lootGenerator, currentStar))
+                yield return item;
+
             if (combatModel.Rules.DisableRandomLoot)
                 yield break;
 
@@ -61,6 +66,28 @@ namespace Combat.Domain
                 currentStar.Level, currentStar.Region.Faction, currentStar.Id);
             foreach (var item in rewards)
                 yield return item;
+        }
+
+        // ShipBuild.Loot of each destroyed enemy ship. DisableRandomLoot does not affect it.
+        // Item requirements are checked against the quest that started the battle; without a quest they are not met.
+        private static IEnumerable<IProduct> CreateShipBuildLoot(CombatModel combatModel, LootGenerator lootGenerator, Galaxy.Star currentStar)
+        {
+            var quest = combatModel.Quest;
+            var questInfo = quest?.QuestInfo ?? new QuestInfo(currentStar.Id, currentStar.Level, currentStar.Region.Faction, currentStar.Id);
+            var requirements = quest?.Requirements ?? NotMetRequirementCache.Instance;
+
+            var ships = combatModel.EnemyFleet.Ships;
+            for (var i = 0; i < ships.Count; ++i)
+            {
+                if (ships[i].Status != ShipStatus.Destroyed) continue;
+                if (ships[i].ShipData is not EnemyShip enemyShip) continue;
+
+                var loot = enemyShip.Build.Loot;
+                if (loot == null) continue;
+
+                foreach (var item in lootGenerator.GetShipBuildLoot(loot, questInfo, requirements, currentStar.Id + i))
+                    yield return item;
+            }
         }
 
         private readonly Dictionary<string, IProduct> _items = new Dictionary<string, IProduct>();

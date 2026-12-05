@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Constructor.Ships;
+using Domain.Quests;
 using Economy.Products;
 using GameDatabase.DataModel;
 using GameModel.Quests;
@@ -37,6 +38,7 @@ namespace Combat.Domain
 
         public IEnumerable<KeyValuePair<IShip, long>> PlayerExperience { get { return _playerExperienceData; } }
         public IEnumerable<IProduct> SpecialRewards { get; set; }
+        public QuestBattleContext Quest { get; set; }
 
         public void AddExperienceCheckpoint(IShip ship)
         {

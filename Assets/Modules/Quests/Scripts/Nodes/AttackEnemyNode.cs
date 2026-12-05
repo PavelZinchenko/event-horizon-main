@@ -12,11 +12,12 @@ namespace Domain.Quests
 			StarbaseDefenders,
 		}
 
-        public AttackEnemyNode(int id, int starId, EnemyType enemyType)
+        public AttackEnemyNode(int id, int starId, EnemyType enemyType, QuestBattleContext quest)
         {
             _id = id;
             _starId = starId;
 			_enemyType = enemyType;
+			_quest = quest;
         }
 
         public int Id { get { return _id; } }
@@ -63,8 +64,8 @@ namespace Domain.Quests
 
 			switch (_enemyType)
 			{
-				case EnemyType.Occupants: processor.AttackOccupants(_starId); break;
-				case EnemyType.StarbaseDefenders: processor.AttackStarbase(_starId); break;
+				case EnemyType.Occupants: processor.AttackOccupants(_starId, _quest); break;
+				case EnemyType.StarbaseDefenders: processor.AttackStarbase(_starId, _quest); break;
 				default: throw new System.InvalidOperationException();
 			}
 
@@ -76,5 +77,6 @@ namespace Domain.Quests
 		private readonly EnemyType _enemyType;
 		private readonly int _id;
         private readonly int _starId;
+		private readonly QuestBattleContext _quest;
     }
 }

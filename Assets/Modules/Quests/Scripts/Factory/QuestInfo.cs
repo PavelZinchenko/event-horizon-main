@@ -20,6 +20,14 @@ namespace Domain.Quests
             Seed = seed;
         }
 
+        public QuestInfo(int starId, int level, Faction faction, int seed)
+        {
+            StarId = starId;
+            Seed = seed;
+            Level = level;
+            Faction = faction;
+        }
+
         public QuestInfo(int seed)
         {
             StarId = 0;

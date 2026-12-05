@@ -12,6 +12,7 @@
     <member name="ExtendedLayout" type="bool" />
     <member name="RandomColor" type="bool" />
     <member name="Satellites" type="object_list" typeid="SatelliteBuild" />
+    <member name="Loot" type="object" typeid="Loot" />
     <member name="LeftSatelliteBuild" type="object" typeid="SatelliteBuild" options="obsolete" />
     <member name="RightSatelliteBuild" type="object" typeid="SatelliteBuild" options="obsolete" />
 </data>

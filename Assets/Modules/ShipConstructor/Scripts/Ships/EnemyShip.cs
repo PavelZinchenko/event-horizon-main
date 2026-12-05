@@ -9,9 +9,11 @@ namespace Constructor.Ships
         public EnemyShip(ShipBuild data, IDatabase database) 
             : base(data, database)
         {
+            Build = data;
             ExtraThreatLevel = data.DifficultyClass;
         }
 
+        public ShipBuild Build { get; }
         public override DifficultyClass ExtraThreatLevel { get; }
 
         public override ShipBuilder CreateBuilder()

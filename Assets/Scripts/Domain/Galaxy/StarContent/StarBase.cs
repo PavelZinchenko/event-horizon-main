@@ -23,7 +23,7 @@ namespace Galaxy.StarContent
         [Inject] private readonly ISessionData _session;
 		[Inject] private readonly IQuestManager _questManager;
 
-		public ICombatModel CreateCombatModel(int starId)
+		public ICombatModel CreateCombatModel(int starId, QuestBattleContext quest = null)
 		{
 			var region = _starData.GetRegion(starId);
 			if (region.IsCaptured)
@@ -38,6 +38,7 @@ namespace Galaxy.StarContent
             builder.Rules = _database.GalaxySettings.StarbaseCombatRules ?? _database.CombatSettings.DefaultCombatRules;
 			builder.AddSpecialReward(_lootGenerator.GetStarBaseSpecialReward(region));
             builder.StarLevel = region.HomeStarLevel;
+            builder.Quest = quest;
 
 			return builder.Build();
 		}
@@ -88,7 +89,7 @@ namespace Galaxy.StarContent
 
 			public bool IsExists => _starbase.IsExists(_starId);
 			public void Attack() => _starbase.Attack(_starId);
-			public ICombatModel CreateCombatModel() => _starbase.CreateCombatModel(_starId);
+			public ICombatModel CreateCombatModel(QuestBattleContext quest) => _starbase.CreateCombatModel(_starId, quest);
 
 			private readonly StarBase _starbase;
 			private readonly int _starId;

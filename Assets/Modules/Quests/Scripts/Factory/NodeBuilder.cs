@@ -299,7 +299,7 @@ namespace Domain.Quests
 
         public INode Create(Node_AttackOccupants content)
         {
-            var node = new AttackEnemyNode(content.Id, _context.StarId, AttackEnemyNode.EnemyType.Occupants);
+            var node = new AttackEnemyNode(content.Id, _context.StarId, AttackEnemyNode.EnemyType.Occupants, new QuestBattleContext(_context, _requirementCache));
             _nodes.Add(node.Id, node);
             node.VictoryNode = CreateNode(content.VictoryTransition);
             node.DefeatNode = CreateNode(content.FailureTransition);
@@ -308,7 +308,7 @@ namespace Domain.Quests
 
 		public INode Create(Node_AttackStarbase content)
 		{
-			var node = new AttackEnemyNode(content.Id, _context.StarId, AttackEnemyNode.EnemyType.StarbaseDefenders);
+			var node = new AttackEnemyNode(content.Id, _context.StarId, AttackEnemyNode.EnemyType.StarbaseDefenders, new QuestBattleContext(_context, _requirementCache));
 			_nodes.Add(node.Id, node);
 			node.VictoryNode = CreateNode(content.VictoryTransition);
 			node.DefeatNode = CreateNode(content.FailureTransition);

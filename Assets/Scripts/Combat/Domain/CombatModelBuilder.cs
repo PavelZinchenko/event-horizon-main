@@ -2,6 +2,7 @@
 using System.Linq;
 using Combat.Component.Unit.Classification;
 using Combat.Scene;
+using Domain.Quests;
 using Economy.Products;
 using GameDatabase;
 using GameDatabase.DataModel;
@@ -33,6 +34,7 @@ namespace Combat.Domain
 
         public CombatRules Rules { get; set; }
         public int StarLevel { get; set; }
+        public QuestBattleContext Quest { get; set; }
 
         public void AddSpecialReward(IProduct item)
         {
@@ -58,6 +60,7 @@ namespace Combat.Domain
 
 			model.SpecialRewards = specialLoot != null ? _specialReward.Concat(specialLoot) : _specialReward;
 			model.Rules = rules;
+			model.Quest = Quest;
 
             return model;
         }

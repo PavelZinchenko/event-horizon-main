@@ -31,8 +31,15 @@ namespace GameServices.Economy
         [Inject] private readonly IDatabase _database;
         [Inject] private readonly HolidayManager _holidayManager;
         [Inject] private readonly PlayerSkills _playerSkills;
+        [Inject] private readonly Domain.Quests.ILootItemFactory _lootItemFactory;
 
         public ItemTypeFactory Factory { get { return _factory; } }
+
+        public IEnumerable<IProduct> GetShipBuildLoot(LootModel loot, Domain.Quests.QuestInfo questInfo, Domain.Quests.IRequirementCache requirements, int seed)
+        {
+            var items = new Domain.Quests.Loot(loot, questInfo, seed, _lootItemFactory, requirements, _database);
+            return items.Items.Select(item => CommonProduct.Create(item.Type, item.Quantity));
+        }
 
         public IEnumerable<IProduct> GetCommonReward(IEnumerable<IShip> ships, int distance, Faction faction, int seed)
         {
