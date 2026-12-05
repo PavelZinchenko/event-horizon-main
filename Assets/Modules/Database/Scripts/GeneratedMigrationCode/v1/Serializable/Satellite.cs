@@ -31,5 +31,6 @@ namespace DatabaseMigration.v1.Serializable
 		public float Steadiness = 0.75f;
 		public string HitPoints;
 		public int RespawnTime;
+		public ColliderShapeSerializable[] Collider;
 	}
 }

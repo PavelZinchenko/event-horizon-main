@@ -676,8 +676,8 @@ namespace Combat.Integration.Core
         // satellite scale) / 2; the rest heading is the mount point direction plus the platform rotation. The arc is the
         // direction from the ship centre to the mount point ± RotationLimit. Frontier's aiming controller keeps the legacy
         // velocity factor; any other satellite takes Steadiness. The hit points are Satellite.HitPoints of the ship's
-        // armor before ArmorMultiplier, × ArmorMultiplier; a destructible satellite gets a collider from its image. The
-        // weight is cells × DefaultWeightPerCell / 1000 (CompanionSpec).
+        // armor before ArmorMultiplier, × ArmorMultiplier; a destructible satellite gets Satellite.Collider, else a
+        // collider from its image. The weight is cells × DefaultWeightPerCell / 1000 (CompanionSpec).
         private SatelliteDefinition ToSatellite(ICompanionData companion, IWeaponPlatformData platform, IShipStats stats,
             float shipScale, bool aiming)
         {
@@ -694,10 +694,10 @@ namespace Combat.Integration.Core
 
             var armorMultiplier = Positive(stats.ArmorMultiplier.Value);
             var hitPoints = NonNegativeFinite(satellite.HitPoints(Positive(stats.ArmorPoints) / armorMultiplier) * armorMultiplier);
-            var shape = hitPoints >= SatelliteDefinition.MinHitPoints ? _hullBuilder.SatelliteShape(satellite) : null;
+            var shapes = hitPoints >= SatelliteDefinition.MinHitPoints ? _hullBuilder.Build(satellite) : null;
 
             return new SatelliteDefinition(slot, rest * DegreesToRadians, Positive(companion.Weight), min, max,
-                velocityFactor, shape: shape, hitPoints: hitPoints, respawnTime: satellite.RespawnTime);
+                velocityFactor, shapes: shapes, hitPoints: hitPoints, respawnTime: satellite.RespawnTime);
         }
 
         // Legacy RotationHelpers.Angle: degrees in [0, 360); 0 for the ship centre.

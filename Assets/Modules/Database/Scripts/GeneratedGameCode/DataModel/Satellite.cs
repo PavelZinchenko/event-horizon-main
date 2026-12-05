@@ -39,6 +39,7 @@ namespace GameDatabase.DataModel
 			_hitPoints = new Expressions.FloatToFloat(serializable.HitPoints, 0, 2147483647, variableResolver) { ParamName1 = "ship_hp" };
 			HitPoints = _hitPoints.Evaluate;
 			RespawnTime = Utilites.MathEx.Clamp(serializable.RespawnTime, 0, 2147483647);
+			Collider = new ImmutableCollection<ColliderShape>(serializable.Collider?.Select(item => ColliderShape.Create(item, loader)));
 
 			OnDataDeserialized(serializable, loader);
 		}
@@ -56,6 +57,7 @@ namespace GameDatabase.DataModel
 		public delegate float HitPointsDelegate(float ship_hp);
 		public HitPointsDelegate HitPoints { get; private set; }
 		public int RespawnTime { get; private set; }
+		public ImmutableCollection<ColliderShape> Collider { get; private set; }
 
 		public static Satellite DefaultValue { get; private set; }
 

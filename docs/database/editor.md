@@ -120,12 +120,12 @@ Objects that use a schema `switch` (for example `BulletController`, `NodeAction`
 
 ### Collider Editor
 
-A `ColliderShape[]` field shows an **Edit (N shapes)** button. Two fields use it: `Ship.Collider` and `GameObjectPrefab.Collider` (case `ColliderSpriteObject`, the frontal shield). The button opens `GameDatabase/ColliderEditor/ColliderEditorDialog`. The shape rules are in [ColliderShape](schema/Ship.md#collidershape).
+A `ColliderShape[]` field shows an **Edit (N shapes)** button. Three fields use it: `Ship.Collider`, `Satellite.Collider` and `GameObjectPrefab.Collider` (case `ColliderSpriteObject`, the frontal shield). The button opens `GameDatabase/ColliderEditor/ColliderEditorDialog`. The shape rules are in [ColliderShape](schema/Ship.md#collidershape).
 
 The dialog takes three values from the other fields of the same record:
 
 - The sprite: `ModelImage`, else `Image`, through `Database.GetImage`. Without a sprite, the canvas shows only the grid and **Build from sprite** is disabled. `ImageData` loads only square images.
-- The simplification tolerance: `ColliderTolerance`, else 0.02.
+- The simplification tolerance: `ColliderTolerance`, else 0.02. `Satellite` has no `ColliderTolerance`, so the editor uses 0.02, while the game's satellite sprite fallback uses 0.2.
 - The field tooltip. The dialog shows it under the canvas. For the frontal shield, it states the shield rules.
 
 #### Frame

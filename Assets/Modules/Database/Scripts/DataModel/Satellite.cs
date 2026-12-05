@@ -13,6 +13,10 @@ namespace GameDatabase.DataModel
 
             if (SizeClass == SizeClass.Undefined)
                 GameDiagnostics.Trace.LogWarning($"satellite {serializable.Id} ({Name}): SizeClass Undefined is deprecated, and support for it will be removed");
+
+            for (var i = 0; i < Collider.Count; ++i)
+                if (!Collider[i].IsValid)
+                    GameDiagnostics.Trace.LogError($"invalid collider shape {i} in satellite {serializable.Id}");
         }
     }
 }

@@ -32,6 +32,7 @@ The record also has the [common fields](index.md#common-fields).
 | `Steadiness` | float | 0.75, 0.1…10 | How fast the satellite follows its slot. 0.75 is the legacy velocity factor. Not read yet: the new combat simulator will read it (satellite mount points, phase 6). |
 | `HitPoints` | expression `FloatToFloat(ship_hp)` | `0`, ≥ 0 | Satellite hit points from the ship's hit points. Below 1 the satellite cannot be destroyed. Not read yet (phase 6). |
 | `RespawnTime` | int | 0, ≥ 0 | Seconds until a destroyed satellite comes back. `0`: it stays destroyed. Not read yet (phase 6). |
+| `Collider` | struct list [ColliderShape](Ship.md#collidershape) | | Hull shapes of a destructible satellite (`HitPoints` ≥ 1) in the new combat core. Empty or without a valid shape: the core builds one outline from the sprite (see [Combat](#combat)). The old combat scene ignores it. Edit it in the database editor's [collider editor](../editor.md#collider-editor). |
 
 ## Notes
 
@@ -57,6 +58,8 @@ The ship editor ([ComponentTracker.cs:54](../../../Assets/ModulesShared/ShipEdit
 5. A destroyed satellite plays the old drone explosion.
 
 The satellite's components add their stats to the ship. Its weapon uses the barrel index after the hull's barrels.
+
+The new combat core gives a satellite contacts only when `HitPoints` gives at least 1. `CoreHullBuilder.Build(Satellite)` then reads `Collider`, scaled by `ModelScale`, and skips invalid shapes with a warning. Without a valid shape, it takes the largest sprite outline, simplified with tolerance 0.2, or a circle around the sprite bounds ([CoreHullBuilder.cs](../../../Assets/ModulesShared/CombatSimulation/Integration/Scripts/Core/CoreHullBuilder.cs)).
 
 ### Economy
 

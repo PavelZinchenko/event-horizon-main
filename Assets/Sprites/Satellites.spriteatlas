@@ -68,6 +68,7 @@ SpriteAtlas:
     - 8e55648b7a979074d9d3df38373298c7: 21300000
     - 97b0d17cefeb7614390d609b9768bed9: 21300000
     - f5637dac1bfc5e448a39b46c823d9fb2: 21300000
+    - f506ddcc27c7517408cc91cee1eeb712: 21300000
     - 4f060f7d488430b4588ef5243ddb9bed: 21300000
     - ae4beb5ed2528e845984b023ce93554f: 21300000
     - 45ab3a8e5a440644599e3d68d7a0240d: 21300000
@@ -93,6 +94,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 8e55648b7a979074d9d3df38373298c7, type: 3}
   - {fileID: 21300000, guid: 97b0d17cefeb7614390d609b9768bed9, type: 3}
   - {fileID: 21300000, guid: f5637dac1bfc5e448a39b46c823d9fb2, type: 3}
+  - {fileID: 21300000, guid: f506ddcc27c7517408cc91cee1eeb712, type: 3}
   - {fileID: 21300000, guid: 4f060f7d488430b4588ef5243ddb9bed, type: 3}
   - {fileID: 21300000, guid: ae4beb5ed2528e845984b023ce93554f, type: 3}
   - {fileID: 21300000, guid: 45ab3a8e5a440644599e3d68d7a0240d, type: 3}
@@ -117,6 +119,7 @@ SpriteAtlas:
   - hovertank_gun
   - worm_joint
   - satellite6
+  - shelter
   - worm_joint2
   - worm_segment2
   - devourer_turret
