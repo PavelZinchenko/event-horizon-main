@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using GameDatabase;
 using GameDatabase.Model;
+using GameDatabase.Storage;
 using UnityEditor;
 using UnityEngine;
 using Zenject;
@@ -13,6 +14,17 @@ namespace Services.Resources
     public class ResourceLocator : MonoBehaviour, IResourceLocator
     {
         [Inject] private readonly IDatabase _database;
+
+        [Inject]
+        private void Initialize() => _database.DatabaseLoading += OnDatabaseLoading;
+
+        private void OnDestroy()
+        {
+            if (_database != null)
+                _database.DatabaseLoading -= OnDatabaseLoading;
+        }
+
+        private void OnDatabaseLoading(IDataStorage _) => DatabaseAssetConverters.ReleaseAll();
 
         [SerializeField] private Sprite[] _shipSprites;
         [SerializeField] private Sprite[] _shipIconSprites;
@@ -97,14 +109,17 @@ namespace Services.Resources
 
         public Sprite GetSprite(string name)
         {
-            if (!_cache.TryGetValue(name, out var sprite))
-            {
-                sprite = UnityEngine.Resources.Load<Sprite>(name);
-                if (!sprite) return null;
+            if (_cache.TryGetValue(name, out var sprite) && sprite != null)
+                return sprite;
 
-                _cache.Add(name, sprite);
+            sprite = UnityEngine.Resources.Load<Sprite>(name);
+            if (sprite == null)
+            {
+                _cache.Remove(name);
+                return null;
             }
 
+            _cache[name] = sprite;
             return sprite;
         }
 
