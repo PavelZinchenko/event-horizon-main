@@ -41,19 +41,21 @@ namespace Combat.Component.Controller
             
             var t = _lifetime;
 
-            // RANDOM_ONCE gives this bullet the same values on every tick.
-            using (RandomOnceScope.Begin(_seed))
-            {
-                var angle =  _controller.Rotation(t);
-                var offset = new Vector2(_controller.X(t), _controller.Y(t));
-                body.Move(_anchorPosition + RotationHelpers.Transform(offset, _anchorRotation));
-                body.Turn(_anchorRotation + angle);
-                body.SetSize(_anchorScale * _controller.Size(t));
+            // RANDOM_ONCE gives this bullet the same values on every tick. Each formula takes its own number, so
+            // formulas with the same text are independent.
+            float angle, x, y, size;
+            using (RandomOnceScope.Begin(_seed, 0)) x = _controller.X(t);
+            using (RandomOnceScope.Begin(_seed, 1)) y = _controller.Y(t);
+            using (RandomOnceScope.Begin(_seed, 2)) angle = _controller.Rotation(t);
+            using (RandomOnceScope.Begin(_seed, 3)) size = _controller.Size(t);
+            body.Move(_anchorPosition + RotationHelpers.Transform(new Vector2(x, y), _anchorRotation));
+            body.Turn(_anchorRotation + angle);
+            body.SetSize(_anchorScale * size);
 
-                if (_rayCollider != null)
-                {
+            if (_rayCollider != null)
+            {
+                using (RandomOnceScope.Begin(_seed, 4))
                     _rayCollider.MaxRange = _controller.Length(t);
-                }
             }
         }
 

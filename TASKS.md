@@ -35,6 +35,8 @@
 - [In Progress] Migration phase 6: exploration on the core (`event-horizon-frontier/TODO/exploration_main.md`); controls configuration deferred (`TODO/battle_simulator_migration.md`)
 - [ ] Owner check of stationary starbases (exploration plan, step 5b): core battle with a starbase, online duel (`event-horizon-frontier/TODO/exploration_main.md`)
 - [In Progress] Migration phase 7: online duel (`TODO/battle_simulator_phase7.md`); release gates and GitHub alpha deferred (`TODO/battle_simulator_migration.md`)
+- [ ] Parametric ammunition in the core: Unity check with a test mod, two-device duel with `RANDOM` and `RANDOM_ONCE`, cost with about 1000 bullets (`TODO/battle_simulator_parametric.md`)
+- [ ] Frontier: move the `ExpressionParser` submodule with `ModulesShared`; the shared `CoreParametricPath` needs `RandomSourceScope`
 - [ ] Duel rule for `CaptureDrones` and `DriveDronesCrazy`; interim: no effect with remote owners (`TODO/battle_simulator_phase5.md`, H9)
 - [ ] Duel clock pause on a network gap (deferred proposal; `TODO/battle_simulator_phase7.md`, step 8 item 4)
 - [ ] Verify the tractor beam rope anchor (`autoConfigureConnectedAnchor`) in Unity (`TODO/battle_simulator_physics.md`, P4 risk 3)
