@@ -19,9 +19,13 @@ namespace Quests.Tests
         }
 
         // A database that holds only the given items. Each item is one JSON record; enums may use their names.
-        public static GameDatabase.Database Load(params string[] items)
+        public static GameDatabase.Database Load(params string[] items) => Load(GameDatabase.Database.VersionMinor, items);
+
+        // The same, stored as database version 1.<minor>, so the loader migrates the items.
+        public static GameDatabase.Database Load(int minor, params string[] items)
         {
-            var database = new GameDatabase.Database(new MemoryStorage(items), new NewtonJsonSerializer(), string.Empty);
+            var version = new GameDatabase.Storage.Version(GameDatabase.Database.VersionMajor, minor);
+            var database = new GameDatabase.Database(new MemoryStorage(items, version), new NewtonJsonSerializer(), string.Empty);
             database.LoadDefault();
             return database;
         }
@@ -31,11 +35,15 @@ namespace Quests.Tests
 
         private sealed class MemoryStorage : IDataStorage
         {
-            public MemoryStorage(string[] items) => _items = items;
+            public MemoryStorage(string[] items, GameDatabase.Storage.Version version)
+            {
+                _items = items;
+                Version = version;
+            }
 
             public string Name => "Test";
             public string Id => "test";
-            public GameDatabase.Storage.Version Version => new(GameDatabase.Database.VersionMajor, GameDatabase.Database.VersionMinor);
+            public GameDatabase.Storage.Version Version { get; }
             public bool IsEditable => false;
 
             public void UpdateItem(string name, string content) => throw new NotSupportedException();

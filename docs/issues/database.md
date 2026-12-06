@@ -185,16 +185,6 @@ Structural issues use Problem / Evidence / Effect / Direction. Defects use Where
 
 **Direction.** Read only the name, ID, and version during discovery: a small header file for folder mods, and an unencrypted header for packed mods.
 
-### DB14. Quest fleets filter by hull faction
-
-**Severity:** Low. **Status:** Plausible.
-
-**Where.** `FleetFactory` filters random ships by `item.Ship.Faction`, the hull faction ([FleetFactory.cs:66](../../Assets/Modules/Quests/Scripts/Factory/FleetFactory.cs#L66)). `ShipBuildQuery.BelongToFaction` uses `ShipBuild.Faction`, where the build faction overrides the hull faction ([ShipBuildQuery.cs:68](../../Assets/Modules/Database/Scripts/Query/ShipBuildQuery.cs#L68)).
-
-**Failure.** Builds with `BuildFaction` appear in quest fleets of the hull faction, not of the build faction.
-
-**Fix.** Use `ShipBuild.Faction` in `FleetFactory`.
-
 ### DB15. Smaller defects
 
 | ID | Where | Problem | Status |

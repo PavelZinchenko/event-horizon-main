@@ -5,7 +5,6 @@ This file records problems in `Assets/Modules/Quests/` and in the application co
 | ID | Topic |
 | --- | --- |
 | [DB8](database.md#db8-quest-node-ids-above-1000-collide) | Node IDs above 1000 collide. |
-| [DB14](database.md#db14-quest-fleets-filter-by-hull-faction) | Quest fleets filter by hull faction. |
 | [DB15.22](database.md#db15-smaller-defects) | `RandomFactionBase` keeps the region list of the first check. |
 | [DB15.24](database.md#db15-smaller-defects) | Empty `Condition` transitions and missing `Character` throw. |
 | [DB15.25](database.md#db15-smaller-defects) | Start requirements are built without a quest star and quest ID. |

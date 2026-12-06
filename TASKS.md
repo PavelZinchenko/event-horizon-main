@@ -19,6 +19,7 @@
 ## Open (quests — `docs/quests.md`)
 - [ ] Post the `ShipBuild.Loot` comment and close the duplicate (#235, #617; `.issues/617.md`)
 - [ ] Investigate: a quest beacon stays after its quest completes and lets the player start the quest again
+- [In Progress] Fleet nodes, minimal set: `Fleet.Root` node tree, build requirements, DB 1.8 migration (#428, `TODO/fleet_nodes.md`)
 
 ## Planned (battle simulator — `docs/issues/battle_simulator.md`)
 - [ ] Performance gate: set a snapshot budget or close the risk; R1 measured 0.34 ms per tick at R2 (2026-11-12) (`TODO/battle_simulator_core.md`, risk 3)

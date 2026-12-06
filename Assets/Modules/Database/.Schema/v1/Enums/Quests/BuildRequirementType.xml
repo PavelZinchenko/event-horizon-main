@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data type="enum" name="BuildRequirementType">
+    <item name="Empty" value="0" />
+    <item name="Any" value="1" />
+    <item name="All" value="2" />
+    <item name="None" value="3" />
+
+    <item name="Faction" value="5" />
+    <item name="ShipType" value="6" />
+    <item name="ShipRarity" value="7" />
+    <item name="SuitableForLevel" value="8">Ship size and difficulty match the level</item>
+</data>

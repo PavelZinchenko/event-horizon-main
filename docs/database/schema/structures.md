@@ -65,7 +65,7 @@ Each value is a multiplier (`1.25` = +25 %), except for `ExtraHitPoints`, where 
 
 ## FactionFilter
 
-A faction filter. Generated class `RequiredFactions`. Used by [Fleet](Fleet.md), [Quest](Quest.md) origins, and [LootContent](#lootcontent). Schema: [FactionFilter.xml](../../../Assets/Modules/Database/.Schema/v1/Objects/Quests/FactionFilter.xml).
+A faction filter. Generated class `RequiredFactions`. Used by [Fleet](Fleet.md) build requirements, [Quest](Quest.md) origins, and [LootContent](#lootcontent). Schema: [FactionFilter.xml](../../../Assets/Modules/Database/.Schema/v1/Objects/Quests/FactionFilter.xml).
 
 | Field | Type | Meaning |
 | --- | --- | --- |

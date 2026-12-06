@@ -287,7 +287,7 @@ Element kinds of a [VisualEffect](VisualEffect.md): `Flash` (0), `FlashAdditive`
 
 ## Quests
 
-See [Quest](Quest.md), [Loot](Loot.md), and [Shared structures](structures.md) for `NodeType`, `RequirementType`, `LootItemType`, `FactionFilterType`, `QuestOriginType`.
+See [Quest](Quest.md), [Loot](Loot.md), and [Shared structures](structures.md) for `NodeType`, `RequirementType`, `LootItemType`, `FactionFilterType`, `QuestOriginType`. See [Fleet](Fleet.md#structures) for `FleetNodeType` and `BuildRequirementType`.
 
 ### QuestType
 

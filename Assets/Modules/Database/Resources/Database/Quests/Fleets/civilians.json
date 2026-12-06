@@ -1,10 +1,30 @@
 {
   "ItemType": 18,
   "Id": 5,
-  "Factions": {
-    "Type": 1,
-    "List": [
-      0
-    ]
+  "Root": {
+    "Type": 2,
+    "Requirement": {
+      "Type": 2,
+      "Requirements": [
+        {
+          "Type": 5,
+          "Factions": {
+            "Type": 1,
+            "List": [
+              0
+            ]
+          }
+        },
+        {
+          "Type": 6
+        },
+        {
+          "Type": 7
+        },
+        {
+          "Type": 8
+        }
+      ]
+    }
   }
 }

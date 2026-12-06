@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data name="BuildRequirement" type="struct" switch="Type" >
+    <member name="Type" type="enum" typeid="BuildRequirementType" />
+    <member name="Requirements" type="struct_list" typeid="BuildRequirement" case="Any,All,None" />
+    <member name="Factions" type="struct" typeid="FactionFilter" case="Faction" />
+    <member name="ShipType" type="enum" typeid="ShipType" case="ShipType" />
+    <member name="Rarity" type="enum" typeid="ShipRarity" case="ShipRarity" />
+</data>

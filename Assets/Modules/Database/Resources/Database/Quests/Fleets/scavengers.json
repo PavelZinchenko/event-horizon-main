@@ -1,15 +1,44 @@
 {
   "ItemType": 18,
   "Id": 10,
-  "Factions": {
+  "Root": {
     "Type": 1,
-    "List": [
-      15
+    "Shuffle": true,
+    "Nodes": [
+      {
+        "Type": 2,
+        "Requirement": {
+          "Type": 2,
+          "Requirements": [
+            {
+              "Type": 5,
+              "Factions": {
+                "Type": 1,
+                "List": [
+                  15
+                ]
+              }
+            },
+            {
+              "Type": 6
+            },
+            {
+              "Type": 7
+            },
+            {
+              "Type": 8
+            }
+          ]
+        }
+      },
+      {
+        "Type": 3,
+        "Builds": [
+          271
+        ]
+      }
     ]
   },
   "LevelBonus": 50,
-  "LootCondition": 2,
-  "SpecificShips": [
-    271
-  ]
+  "LootCondition": 2
 }

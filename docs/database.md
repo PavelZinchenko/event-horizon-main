@@ -116,7 +116,7 @@ Component ──> ComponentStats        ├─> Device ──> VisualEffect, Gam
 
 Technology ──> Component | Ship | Satellite, Faction, Technology[] (dependencies)
 
-Quest ──> Node[] ──> Fleet ──> ShipBuild[], CombatRules
+Quest ──> Node[] ──> Fleet ──> FleetNode tree (ShipBuild[], Fleet), CombatRules
               ├──> Loot ──> QuestItem | Ship | ShipBuild | Component | Technology | Satellite
               ├──> Character ──> Faction, Loot, Fleet
               └──> Quest, Faction;   Requirement ──> Quest, QuestItem, Loot, Character, Faction
@@ -418,7 +418,7 @@ A storage whose version equals the compiled version loads directly. Any other ve
 | 1.4 → 1.5 | [DatabaseUpgrader_4_5.cs](../Assets/Modules/Database/Scripts/Migration/v1/DatabaseUpgrader_4_5.cs) | Adds `CombatRules` 1 with defaults and sets `CombatSettings.DefaultCombatRules` to 1. |
 | 1.5 → 1.6 | [DatabaseUpgrader_5_6.cs](../Assets/Modules/Database/Scripts/Migration/v1/DatabaseUpgrader_5_6.cs) | Converts the obsolete `BulletBody.Type` to `AiBulletBehavior`, `ParentVelocityEffect`, `AttachedToParent`, and a controller (`Homing`, `Beam`). Throws when new and obsolete fields are mixed. |
 | 1.6 → 1.7 | [DatabaseUpgrader_6_7.cs](../Assets/Modules/Database/Scripts/Migration/v1/DatabaseUpgrader_6_7.cs) | Replaces `ComponentRestrictions.UniqueComponentTag` strings with `ComponentGroupTag` records. Adds implicit group tags for unique device classes (one teleporter, one stealth, one shield, and so on), numbered from 1. |
-| 1.7 → 1.8 | [DatabaseUpgrader_7_8.cs](../Assets/Modules/Database/Scripts/Migration/v1/DatabaseUpgrader_7_8.cs) | Replaces the satellite availability rules with settings records. Writes `BlackMarketSettings.ExcludedSatellites` and `RuinsSettings.ExcludedSatellites` with the satellites the old rules excluded (class `Titan`, or the obsolete `NotAvailableInBlackMarket` flag), including inherited built-in satellites for a partial mod, unless it sets `UnloadOriginalDatabase`. Gives every ship except a starbase two default [satellite mount points](database/schema/Ship.md#satellitemountpoint), and moves `ShipBuild.LeftSatelliteBuild`/`RightSatelliteBuild` into `ShipBuild.Satellites`, without missing or disabled builds. Moves ammunition `Body.Weight` to `Controller.Inertia` for `Homing`, `Rocket` and `Harpoon` controllers and drops it for the others. The editor performs the same conversion ([DatabaseUpgrader_7_8.cs](../Assets/Modules/Database/.Editor/DatabaseModel/DatabaseModel/Migration/v1/DatabaseUpgrader_7_8.cs)). |
+| 1.7 → 1.8 | [DatabaseUpgrader_7_8.cs](../Assets/Modules/Database/Scripts/Migration/v1/DatabaseUpgrader_7_8.cs) | Replaces the satellite availability rules with settings records. Writes `BlackMarketSettings.ExcludedSatellites` and `RuinsSettings.ExcludedSatellites` with the satellites the old rules excluded (class `Titan`, or the obsolete `NotAvailableInBlackMarket` flag), including inherited built-in satellites for a partial mod, unless it sets `UnloadOriginalDatabase`. Gives every ship except a starbase two default [satellite mount points](database/schema/Ship.md#satellitemountpoint), and moves `ShipBuild.LeftSatelliteBuild`/`RightSatelliteBuild` into `ShipBuild.Satellites`, without missing or disabled builds. Moves ammunition `Body.Weight` to `Controller.Inertia` for `Homing`, `Rocket` and `Harpoon` controllers and drops it for the others. Converts `Fleet.Factions`, `NoRandomShips` and `SpecificShips` into a `Fleet.Root` node tree ([Fleet: Migration](database/schema/Fleet.md#migration)). The editor performs the same conversion ([DatabaseUpgrader_7_8.cs](../Assets/Modules/Database/.Editor/DatabaseModel/DatabaseModel/Migration/v1/DatabaseUpgrader_7_8.cs)). |
 
 The migration steps assume a complete database. Partial mods can lose data or override built-in records. See [issue DB2](issues/database.md#db2-migrations-assume-a-complete-database).
 
@@ -481,7 +481,7 @@ Some code refers to records by number. A mod that removes or changes these recor
 | JSON parse, unknown `ItemType` | `DatabaseContent.LoadJson` | Every load. Policy differs by storage (see [Storage backends](#storage-backends)). |
 | `notnull` and list references | Generated `Loader` | Every load. Throws. |
 | Barrel count vs. weapon cells | `BarrelConverter` | Every load. Logs. |
-| Ship build viability, satellite fit, tech dependencies | `InitializationState` | Startup, editable databases only. Logs. |
+| Ship build viability, satellite fit, tech dependencies, fleet node trees ([`FleetValidator`](../Assets/Modules/Quests/Scripts/Factory/FleetValidator.cs)) | `InitializationState` | Startup, editable databases only. Logs. |
 | Default catalog sanity | [`DatabaseTests`](../Assets/Modules/Database/Unity/Tests/DatabaseTests.cs) | Unity Test Runner (Edit Mode). Spawn distance order, player ships exist, enemy ships exist at distances 0–1000, each faction has ships. |
 | Packed mod envelope | [`PackedModEncryptionTests`](../Assets/Modules/Database/Tests/PackedModEncryptionTests.cs) | Unity Test Runner, or `dotnet test Tests~/EngineFree.Tests.csproj` without Unity ([Engine-free modules](architecture.md#engine-free-modules)). Commercial license only (`LICENSE_COMMERCIAL`). |
 | Broken references, statistics | External Analyzer (`analyzer.cmd`) | Manual. |

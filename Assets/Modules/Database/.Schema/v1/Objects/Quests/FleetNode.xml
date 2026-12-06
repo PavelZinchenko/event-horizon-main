@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data name="FleetNode" type="struct" switch="Type" >
+    <member name="Type" type="enum" typeid="FleetNodeType" />
+    <member name="LevelBonus" type="int" minvalue="-10000" maxvalue="10000">Added to the level of the ships in this node and its child nodes</member>
+    <member name="Shuffle" type="bool" case="Group,SpecificShips" />
+    <member name="Nodes" type="struct_list" typeid="FleetNode" case="Group" />
+    <member name="Builds" type="object_list" typeid="ShipBuild" case="SpecificShips" />
+    <member name="Amount" type="expression" typeid="IntToInt" arguments="level" case="RandomShips" minvalue="0" default="1 + MIN(3 + RANDOM_INT(0, 100) * RANDOM_INT(0, 100) / 2000, level / 3)" />
+    <member name="Unique" type="bool" case="RandomShips">Each build appears only once</member>
+    <member name="Requirement" type="struct" typeid="BuildRequirement" case="RandomShips" />
+    <member name="Fleet" type="object" typeid="Fleet" case="Fleet" options="notnull">Only the Root of this fleet is used</member>
+</data>

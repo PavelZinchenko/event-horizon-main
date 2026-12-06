@@ -21,6 +21,7 @@ namespace DatabaseMigration.v1.Serializable
 			FileName = "Fleet.json";
 		}
 
+		public FleetNodeSerializable Root;
 		public FactionFilterSerializable Factions;
 		public int LevelBonus;
 		public bool NoRandomShips;

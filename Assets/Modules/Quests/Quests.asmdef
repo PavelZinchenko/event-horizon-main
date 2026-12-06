@@ -4,6 +4,7 @@
     "references": [
         "Localization.Abstractions",
         "CommonComponents",
+        "CodeWriter.ExpressionParser",
         "Database",
         "Diagnostics",
         "Utilites"

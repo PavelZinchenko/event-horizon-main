@@ -74,21 +74,25 @@ namespace GameDatabase.Query
 		public ShipBuildQuery WithBestAvailableClass(DifficultyClass shipClassMax) =>
 			new ShipBuildQuery(_database, ShipsWithBestAvailableClass(_shipBuilds, shipClassMax));
 
-		public ShipBuildQuery FilterByStarDistance(int distance, FilterMode filterMode = FilterMode.All)
+		public ShipBuildQuery FilterByStarDistance(int distance, FilterMode filterMode = FilterMode.All) =>
+			new(_database, _shipBuilds.Where(StarDistanceFilter(_database, distance, filterMode)));
+
+		// The test of FilterByStarDistance for one build.
+		public static System.Func<ShipBuild, bool> StarDistanceFilter(IDatabase database, int distance, FilterMode filterMode = FilterMode.All)
 		{
 			var filterByFaction = HasFlag(filterMode, FilterMode.Faction);
 			var filterByDifficultyClass = HasFlag(filterMode, FilterMode.Difficulty);
 			var filterBySizeClass = HasFlag(filterMode, FilterMode.Size);
 			var maxShipClass = StarLevelToMaxDifficulty(distance);
 			var minShipClass = StarLevelToMinDifficulty(distance);
-			var minSpawnDistance = _database.GalaxySettings.ShipMinSpawnDistance;
+			var minSpawnDistance = database.GalaxySettings.ShipMinSpawnDistance;
 
-			return new ShipBuildQuery(_database, _shipBuilds.Where(build => {
+			return build => {
 				if (filterByFaction && !IsFactionValid(build, distance)) return false;
 				if (filterByDifficultyClass && !IsValueInRange((int)build.DifficultyClass, (int)minShipClass, (int)maxShipClass)) return false;
 				if (filterBySizeClass && minSpawnDistance(build.Ship.SizeClass) > distance) return false;
 				return true;
-			}));
+			};
 		}
 
 		private ShipBuildQuery(IDatabase database, IEnumerable<ShipBuild> shipBuilds)

@@ -137,6 +137,11 @@ namespace GameStateMachine.States
                     if (index >= 0)
                         GameDiagnostics.Trace.LogError($"{tech.Id}: unknown dependency - {index}");
                 }
+
+                GameDiagnostics.Trace.Log("Checking fleets...");
+
+                foreach (var problem in new Domain.Quests.FleetValidator(_database).Validate())
+                    GameDiagnostics.Trace.LogWarning(problem);
 		    }
 
 		    Debug.Log("InitializationState: signin - " + _settings.SignedIn);

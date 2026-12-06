@@ -1,12 +1,15 @@
 {
   "ItemType": 18,
   "Id": 1,
-  "NoRandomShips": true,
+  "Root": {
+    "Type": 3,
+    "Shuffle": true,
+    "Builds": [
+      214,
+      215,
+      216
+    ]
+  },
   "LootCondition": 2,
-  "ExpCondition": 2,
-  "SpecificShips": [
-    214,
-    215,
-    216
-  ]
+  "ExpCondition": 2
 }

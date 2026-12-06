@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data type="enum" name="FleetNodeType">
+    <item name="Empty" value="0" />
+    <item name="Group" value="1">Adds the ships of all child nodes</item>
+    <item name="RandomShips" value="2">Adds random enemy ships that meet the requirement</item>
+    <item name="SpecificShips" value="3">Adds the listed builds</item>
+    <item name="Fleet" value="4">Adds the ships of another fleet</item>
+</data>

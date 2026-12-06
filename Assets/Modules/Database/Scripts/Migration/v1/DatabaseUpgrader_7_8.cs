@@ -31,7 +31,57 @@ namespace DatabaseMigration.v1
 
             foreach (var ammunition in Content.AmmunitionList)
                 MoveWeightToInertia(ammunition);
+
+            foreach (var fleet in Content.FleetList)
+                ConvertFleet(fleet);
 		}
+
+        // Factions, NoRandomShips and SpecificShips become a node tree that the fleet factory
+        // evaluates the same way: random common ships of the factions, suitable for the level,
+        // plus the specific ships, all shuffled together.
+        private static void ConvertFleet(FleetSerializable fleet)
+        {
+            if (fleet.Root != null && fleet.Root.Type != FleetNodeType.Empty) return;
+
+            var builds = fleet.SpecificShips ?? new int[0];
+            var specificShips = new FleetNodeSerializable { Type = FleetNodeType.SpecificShips, Builds = builds };
+
+            if (fleet.NoRandomShips)
+            {
+                specificShips.Shuffle = true;
+                fleet.Root = specificShips;
+            }
+            else
+            {
+                var randomShips = new FleetNodeSerializable
+                {
+                    Type = FleetNodeType.RandomShips,
+                    Requirement = new BuildRequirementSerializable
+                    {
+                        Type = BuildRequirementType.All,
+                        Requirements = new[]
+                        {
+                            new BuildRequirementSerializable { Type = BuildRequirementType.Faction, Factions = fleet.Factions },
+                            new BuildRequirementSerializable { Type = BuildRequirementType.ShipType, ShipType = ShipType.Common },
+                            new BuildRequirementSerializable { Type = BuildRequirementType.ShipRarity, Rarity = ShipRarity.Normal },
+                            new BuildRequirementSerializable { Type = BuildRequirementType.SuitableForLevel },
+                        }
+                    }
+                };
+
+                // RandomShips shuffles its own ships, so it needs no group without specific ships.
+                fleet.Root = builds.Length == 0 ? randomShips : new FleetNodeSerializable
+                {
+                    Type = FleetNodeType.Group,
+                    Shuffle = true,
+                    Nodes = new[] { randomShips, specificShips },
+                };
+            }
+
+            fleet.Factions = null;
+            fleet.NoRandomShips = false;
+            fleet.SpecificShips = null;
+        }
 
         // Body.Weight moved to the controller as Inertia. Only homing and rocket bullets
         // (turn rate and acceleration) and harpoons (hook mass) read it.

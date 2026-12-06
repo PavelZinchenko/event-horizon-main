@@ -2,6 +2,7 @@
 using System.Linq;
 using Constructor.Extensions;
 using Constructor.Ships;
+using Domain.Quests;
 using GameDatabase;
 using GameDatabase.DataModel;
 
@@ -11,13 +12,13 @@ namespace Model
     {
         public class QuestFleet : IFleet
         {
-            public QuestFleet(IDatabase database, IEnumerable<ShipBuild> ships, int distance, int seed, int aiLevel = -1)
+            // Each ship has its own level. The AI level comes from the fleet level (quest level + Fleet.LevelBonus).
+            public QuestFleet(IDatabase database, IEnumerable<QuestEnemyShip> ships, int level, int seed)
             {
                 _builds = ships;
                 _seed = seed;
-                _distance = distance;
                 _database = database;
-                AiLevel = aiLevel < 0 ? Maths.Distance.AiLevel(distance) : aiLevel;
+                AiLevel = Maths.Distance.AiLevel(level);
             }
 
             public IEnumerable<IShip> Ships
@@ -25,7 +26,7 @@ namespace Model
                 get
                 {
                     if (_ships == null)
-                        _ships = _builds.Create(_distance, new System.Random(_seed), _database).ToList();
+                        _ships = CreateShips();
 
                     return _ships;
                 }
@@ -43,10 +44,27 @@ namespace Model
                 }
             }
 
+            private List<IShip> CreateShips()
+            {
+                var random = new System.Random(_seed);
+                var ships = new List<IShip>();
+                foreach (var item in _builds)
+                {
+                    if (item.Build == null || item.Build.Ship == null)
+                    {
+                        GameDiagnostics.Trace.LogError($"Invalid build: {item.Build?.Id} {item.Build?.Ship?.Id}");
+                        continue;
+                    }
+
+                    ships.Add(item.Build.Create(item.Level, random, _database));
+                }
+
+                return ships;
+            }
+
             private float _power = -1;
             private List<IShip> _ships;
-            private readonly IEnumerable<ShipBuild> _builds;
-            private readonly int _distance;
+            private readonly IEnumerable<QuestEnemyShip> _builds;
             private readonly int _seed;
             private readonly IDatabase _database;
         }

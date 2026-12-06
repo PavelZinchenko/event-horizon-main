@@ -1,8 +1,28 @@
 {
   "ItemType": 18,
   "Id": 2,
-  "Factions": {
-    "Type": 3
+  "Root": {
+    "Type": 2,
+    "Requirement": {
+      "Type": 2,
+      "Requirements": [
+        {
+          "Type": 5,
+          "Factions": {
+            "Type": 3
+          }
+        },
+        {
+          "Type": 6
+        },
+        {
+          "Type": 7
+        },
+        {
+          "Type": 8
+        }
+      ]
+    }
   },
   "LevelBonus": 20
 }

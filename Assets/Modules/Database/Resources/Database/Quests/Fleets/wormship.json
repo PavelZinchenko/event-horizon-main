@@ -1,9 +1,12 @@
 {
   "ItemType": 18,
   "Id": 4,
-  "LevelBonus": 10,
-  "NoRandomShips": true,
-  "SpecificShips": [
-    244
-  ]
+  "Root": {
+    "Type": 3,
+    "Shuffle": true,
+    "Builds": [
+      244
+    ]
+  },
+  "LevelBonus": 10
 }

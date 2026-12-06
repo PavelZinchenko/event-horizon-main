@@ -10,7 +10,7 @@ The Quests module runs quests. A quest is a graph of nodes defined in the databa
 | Application adapters | [`Assets/Scripts/Domain/Quests/`](../Assets/Scripts/Domain/Quests/), [`StarMapState`](../Assets/Scripts/GameStateMachine/States/StarMapState.cs) |
 | Data | [Quest](database/schema/Quest.md), [Requirement](database/schema/structures.md#requirement), [Loot](database/schema/Loot.md), [Fleet](database/schema/Fleet.md), [Character](database/schema/Character.md), [QuestItem](database/schema/QuestItem.md), [CombatRules](database/schema/CombatRules.md), [enums](database/schema/enums.md#questtype) |
 | Tests | [`Tests/`](../Assets/Modules/Quests/Tests/), run with `dotnet test Tests~/EngineFree.Tests.csproj`. See [Tests](#tests). |
-| Known issues | [Quests issues](issues/quests.md). Data-level defects are in [Database issues](issues/database.md) (DB8, DB14, DB15.22–DB15.26). |
+| Known issues | [Quests issues](issues/quests.md). Data-level defects are in [Database issues](issues/database.md) (DB8, DB15.22–DB15.26). |
 
 This document describes the runtime. The [Quest schema page](database/schema/Quest.md) describes every data field, node type, requirement type, seed formula, and data rule. Read both when you add content.
 
@@ -77,7 +77,8 @@ These terms have one meaning in this document.
 | [Factory/RequirementsBuilder.cs](../Assets/Modules/Quests/Scripts/Factory/RequirementsBuilder.cs) | Database requirement visitor. Creates runtime requirements. |
 | [Factory/RequirementsFactory.cs](../Assets/Modules/Quests/Scripts/Factory/RequirementsFactory.cs) | Start requirements and quest givers for the manager. |
 | [Factory/Cache.cs](../Assets/Modules/Quests/Scripts/Factory/Cache.cs) | Per-quest caches for requirements, enemy fleets, and loot. |
-| [Factory/FleetFactory.cs](../Assets/Modules/Quests/Scripts/Factory/FleetFactory.cs) | `QuestEnemyData`: the enemy ships of a quest battle. |
+| [Factory/FleetFactory.cs](../Assets/Modules/Quests/Scripts/Factory/FleetFactory.cs) | `QuestEnemyData`: the enemy ships of a quest battle, from the `Fleet.Root` node tree. |
+| [Factory/FleetValidator.cs](../Assets/Modules/Quests/Scripts/Factory/FleetValidator.cs) | Startup checks of the fleet node trees: import loops, fleets without ships, requirements that never match. |
 | [Nodes/](../Assets/Modules/Quests/Scripts/Nodes/) | `INode` and all node classes. |
 | [Requirements/](../Assets/Modules/Quests/Scripts/Requirements/) | `IRequirements` and all requirement classes. |
 | [Loot/Loot.cs](../Assets/Modules/Quests/Scripts/Loot/Loot.cs) | `ILoot`, `Loot`, `LootItem`, `EmptyLoot`. |
@@ -514,17 +515,19 @@ The [Loot schema page](database/schema/Loot.md) describes each content type.
 
 ## Enemy fleets
 
-[`FleetFactory.CreateCombatPlan`](../Assets/Modules/Quests/Scripts/Factory/FleetFactory.cs#L29) returns `QuestEnemyData`:
+[`FleetFactory.CreateCombatPlan`](../Assets/Modules/Quests/Scripts/Factory/FleetFactory.cs#L45) returns `QuestEnemyData`:
 
 | Field | Value |
 | --- | --- |
-| `EnemyLevel` | max(0, quest level + `Fleet.LevelBonus`) |
-| `EnemyFleet` | Random ships plus `Fleet.SpecificShips`, shuffled with `System.Random(quest seed)` |
+| `EnemyLevel` | max(0, quest level + `Fleet.LevelBonus`). Sets the AI level. |
+| `EnemyFleet` | The ships of the `Fleet.Root` node tree, each with its own level (`QuestEnemyShip`) |
 | `Rules` | `Fleet.CombatRules`, or `null` for the default rules |
 | `StarLevel` | The quest level |
 | `Seed` | The quest seed |
 
-The random part takes `1 + min(3…7, enemy level / 3)` common enemy builds that fit the level and pass the `Fleet.Factions` filter. `NoRandomShips` sets the count to 0. The faction filter uses the hull faction ([DB14](issues/database.md#db14-quest-fleets-filter-by-hull-faction)). The application turns `QuestEnemyData` into `QuestFleet` ([QuestCombatModelFacctory.cs:26](../Assets/Scripts/Domain/Quests/QuestCombatModelFacctory.cs#L26)).
+The factory runs the nodes depth-first with `System.Random(quest seed)`. `RANDOM` and `RANDOM_INT` in `Amount` draw from the same generator through `RandomSourceScope`. A ship's level is the quest level + `Fleet.LevelBonus` + the bonuses of the nodes on its path, at least 0. Nodes, build requirements, and the migration of the old fields: [Fleet](database/schema/Fleet.md). The application turns `QuestEnemyData` into `QuestFleet`, which creates each ship with its own level ([QuestCombatModelFacctory.cs:26](../Assets/Scripts/Domain/Quests/QuestCombatModelFacctory.cs#L26)).
+
+The game builds the fleet when it builds the quest ([NodeBuilder.cs:291](../Assets/Modules/Quests/Scripts/Factory/NodeBuilder.cs#L291)), and it rebuilds quests on every load. A fleet node that checked quest requirements would see the state at quest start or load, not at battle start. Such a node needs fleet creation at battle start first.
 
 ## Seeds and determinism
 
