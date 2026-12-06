@@ -43,6 +43,7 @@ namespace GameDatabase.DataModel
 			FireRate = Utilites.MathEx.Clamp(serializable.FireRate, 0f, 100f);
 			Spread = Utilites.MathEx.Clamp(serializable.Spread, 0f, 360f);
 			Magazine = Utilites.MathEx.Clamp(serializable.Magazine, 0, 999999999);
+			MagazineFireRate = Utilites.MathEx.Clamp(serializable.MagazineFireRate, 0f, 100f);
 			ActivationType = serializable.ActivationType;
 			ShotSound = new AudioClipId(serializable.ShotSound);
 			ChargeSound = new AudioClipId(serializable.ChargeSound);
@@ -58,6 +59,7 @@ namespace GameDatabase.DataModel
 		public float FireRate;
 		public float Spread;
 		public int Magazine;
+		public float MagazineFireRate;
 		public ActivationType ActivationType;
 		public AudioClipId ShotSound;
 		public AudioClipId ChargeSound;

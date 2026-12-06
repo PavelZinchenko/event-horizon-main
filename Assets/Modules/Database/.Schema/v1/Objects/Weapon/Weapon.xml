@@ -4,6 +4,7 @@
     <member name="FireRate" type="float" minvalue="0" maxvalue="100" />
     <member name="Spread" type="float" minvalue="0" maxvalue="360" />
     <member name="Magazine" type="int" minvalue="0" maxvalue="999999999" />
+    <member name="MagazineFireRate" type="float" minvalue="0" maxvalue="100">MashineGun: shots per second inside a magazine. 0: as fast as the barrel allows (25 shots per second)</member>
     <member name="ActivationType" type="enum" typeid="ActivationType" />
     <member name="ShotSound" type="audioclip" />
     <member name="ChargeSound" type="audioclip" />

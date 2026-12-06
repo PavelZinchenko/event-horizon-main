@@ -173,6 +173,7 @@ namespace Constructor.Modification
 						break;
 					case StatModificationType.WeaponFireRate:
 						weapon.FireRate *= value;
+						weapon.MagazineFireRate *= value;
 						break;
 					case StatModificationType.WeaponRange:
 						ammunition.Range *= value;

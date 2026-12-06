@@ -456,6 +456,9 @@ namespace Constructor
                         stats.FireRate = _hasPositiveBaseRate && (stats.FireRate <= 0 || FireRateMultiplier <= 0)
                             ? -1f
                             : stats.FireRate * FireRateMultiplier;
+                        stats.MagazineFireRate = stats.MagazineFireRate > 0 && FireRateMultiplier <= 0
+                            ? -1f
+                            : stats.MagazineFireRate * FireRateMultiplier;
 			            return stats;
 			        }
                 }

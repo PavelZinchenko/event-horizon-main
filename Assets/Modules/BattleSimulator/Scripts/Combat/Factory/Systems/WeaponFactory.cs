@@ -30,6 +30,7 @@ namespace Combat.Factory
             // A base fire rate of 0 means "no cooldown" and stays 0.
             // A positive base rate driven to 0 or below by modifiers blocks the weapon (-1).
             stats.FireRate = stats.FireRate > 0 && multiplier <= 0 ? -1f : stats.FireRate * multiplier;
+            stats.MagazineFireRate = stats.MagazineFireRate > 0 && multiplier <= 0 ? -1f : stats.MagazineFireRate * multiplier;
             return Create(stats, weaponData.KeyBinding, bulletFactory, platform);
         }
 

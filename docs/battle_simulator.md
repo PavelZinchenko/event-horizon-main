@@ -354,7 +354,7 @@ A system is active when all of these are true:
 | `WeaponClass` | Class | Behaviour | Triggers |
 | --- | --- | --- | --- |
 | `Common` | [`CommonCannon`](../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/CommonCannon.cs) | One bullet per shot, cooldown `1 / FireRate`. | shot sound and flash on `OnActivate` |
-| `MashineGun` | [`MachineGun`](../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/MachineGun.cs) | Burst of `Magazine` shots limited by platform cooldown, then weapon cooldown. Random factor 0.2. | same |
+| `MashineGun` | [`MachineGun`](../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/MachineGun.cs) | Burst of `Magazine` shots limited by platform cooldown and `MagazineFireRate`, then weapon cooldown. Random factor 0.2. | same |
 | `MultiShot` | [`MultishotCannon`](../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/MultishotCannon.cs) | `Magazine` bullets at once. Energy cost × magazine. Random factor 0.3. | same |
 | `Manageable` | [`ManageableCannon`](../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/ManageableCannon.cs) | One active bullet. Releasing the button detonates it. Cooldown starts when the bullet dies. | loop sound start/stop, flash |
 | `Continuous` | [`ContinuousCannon`](../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/ContinuousCannon.cs) | One beam bullet. It restores the bullet lifetime every step while active and energy lasts. | loop sound, flash on activate and remain active |

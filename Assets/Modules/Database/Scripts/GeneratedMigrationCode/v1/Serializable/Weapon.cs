@@ -25,6 +25,7 @@ namespace DatabaseMigration.v1.Serializable
 		public float FireRate;
 		public float Spread;
 		public int Magazine;
+		public float MagazineFireRate;
 		public ActivationType ActivationType;
 		public string ShotSound;
 		public string ChargeSound;

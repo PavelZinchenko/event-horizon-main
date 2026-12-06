@@ -22,6 +22,8 @@
 - [In Progress] Fleet nodes, minimal set: `Fleet.Root` node tree, build requirements, DB 1.8 migration (#428, `TODO/fleet_nodes.md`)
 
 ## Planned (battle simulator — `docs/issues/battle_simulator.md`)
+- [ ] Unity check of `Weapon.MagazineFireRate`: a test mod machine gun in a legacy and a core battle (#163)
+- [ ] Frontier: port `Weapon.MagazineFireRate` (schema, legacy `MachineGun`) before it takes the next `ModulesShared`; the shared `CoreWeaponMapper` reads it
 - [ ] Performance gate: set a snapshot budget or close the risk; R1 measured 0.34 ms per tick at R2 (2026-11-12) (`TODO/battle_simulator_core.md`, risk 3)
 - [ ] Phase 7: repeat the network bandwidth and drift rows with real ships, with 8-bit resource precision (`TODO/battle_simulator_network.md`, "Open after the gate")
 - [ ] Set the missile correction budget (300-byte placeholder) from a playable scene (`TODO/battle_simulator_network.md`, "Open after the gate")

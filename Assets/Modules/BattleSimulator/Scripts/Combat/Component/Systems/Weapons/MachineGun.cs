@@ -14,6 +14,7 @@ namespace Combat.Component.Systems.Weapons
 
             _energyConsumption = bulletFactory.Stats.EnergyCost;
             _magazine = weaponStats.Magazine;
+            _magazineCooldown = CooldownFromFireRate(weaponStats.MagazineFireRate);
 			_bullets = BulletCompositeDisposable.Create(BulletFactory.Stats);
         }
 
@@ -24,12 +25,15 @@ namespace Combat.Component.Systems.Weapons
 
         protected override void OnUpdatePhysics(float elapsedTime)
         {
+            _timeFromMagazineShot += elapsedTime;
             if (Active && _shots < _magazine && CanBeActivated)
             {
-                if (Platform.IsReady && Platform.EnergyPoints.TryGet(_energyConsumption))
+                if (Platform.IsReady && _timeFromMagazineShot >= _magazineCooldown &&
+                    Platform.EnergyPoints.TryGet(_energyConsumption))
                 {
                     Shot();
                     _shots++;
+                    _timeFromMagazineShot = 0;
                     InvokeTriggers(ConditionType.OnActivate);
                 }
             }
@@ -54,6 +58,8 @@ namespace Combat.Component.Systems.Weapons
 
         private int _shots;
         private readonly int _magazine;
+        private readonly float _magazineCooldown;
+        private float _timeFromMagazineShot = float.MaxValue;
         private readonly float _energyConsumption;
 		private readonly IBulletCompositeDisposable _bullets;
 	}

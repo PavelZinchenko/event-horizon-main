@@ -26,6 +26,7 @@ The record also has the [common fields](index.md#common-fields).
 | `FireRate` | float | 0…100 | Rate in uses per second. Its exact meaning depends on the class. The ship's fire rate bonus and the modification multiply it. |
 | `Spread` | float | 0…360 | Random direction range in degrees. Each bullet leaves within ±`Spread / 2` of the barrel direction ([BulletFactory.cs:195](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Bullets/BulletFactory.cs#L195)). |
 | `Magazine` | int | 0…999999999 | `MashineGun`: shots per burst. `MultiShot`: bullets per shot. Other classes ignore it. |
+| `MagazineFireRate` | float | 0…100 | `MashineGun`: shots per second inside a burst. `0` fires as fast as the platform allows (25 per second). Values above 25 change nothing. The fire rate multipliers apply to it too. Other classes ignore it. |
 | `ActivationType` | enum [ActivationType](enums.md#activationtype) | `None` | How the weapon is triggered. `None` makes the weapon fire automatically whenever it can. All built-in weapons are `Manual`. See [Device: Activation](Device.md#activation). |
 | `ShotSound` | audio | | Shot sound. When it plays depends on the class. |
 | `ChargeSound` | audio | | Sound at the start of charging. Only `RequiredCharging` uses it. |
@@ -45,7 +46,7 @@ The record also has the [common fields](index.md#common-fields).
 | `Common` | Cooldown `1 / FireRate` after each shot. `0` means no cooldown. | | Cost per shot | Sound and flash per shot | [CommonCannon.cs:13](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/CommonCannon.cs#L13) |
 | `Manageable` | Cooldown after the bullet is gone | | Cost per shot | Sound on start and end | [ManageableCannon.cs:38](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/ManageableCannon.cs#L38) |
 | `Continuous` | Cooldown between beams | | Cost per second while held | Loop sound. Flash on start and while active. | [ContinuousCannon.cs:33](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/ContinuousCannon.cs#L33) |
-| `MashineGun` | Cooldown after each burst | Shots per burst | Cost per shot | Sound and flash per shot | [MachineGun.cs:16](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/MachineGun.cs#L16) |
+| `MashineGun` | Cooldown after each burst. Shots inside a burst are `1 / MagazineFireRate` apart. | Shots per burst | Cost per shot | Sound and flash per shot | [MachineGun.cs:16](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/MachineGun.cs#L16) |
 | `MultiShot` | Cooldown after each volley | Bullets per volley | Cost × `Magazine` per volley | Sound and flash per volley | [MultishotCannon.cs:15](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/MultishotCannon.cs#L15) |
 | `RequiredCharging` | Full charge takes `1 / FireRate` seconds | | Cost spread over the charge time | `ChargeSound` on start, `ShotSound` on release, a power-level effect | [ChargeableCannon.cs:17](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/Weapons/ChargeableCannon.cs#L17) |
 
@@ -53,7 +54,7 @@ The record also has the [common fields](index.md#common-fields).
 
 ### Multipliers
 
-The weapon fires with `FireRate` × the ship's fire rate multiplier × the modification's `WeaponFireRate` value ([WeaponFactory.cs:29](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Systems/WeaponFactory.cs#L29)). The ship multiplier is the sum of `WeaponFireRateModifier` over all components ([ComponentStats](ComponentStats.md)). Damage, range, and energy cost multipliers go to the ammunition in the same way. Weapons with [AmmunitionObsolete](AmmunitionObsolete.md) apply the multipliers to the old weapon and ammunition stats ([ShipBuilder.cs:415](../../../Assets/Modules/ShipConstructor/Scripts/Builder/ShipBuilder.cs#L415)).
+The weapon fires with `FireRate` × the ship's fire rate multiplier × the modification's `WeaponFireRate` value. `MagazineFireRate` takes the same multipliers ([WeaponFactory.cs:29](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/Systems/WeaponFactory.cs#L29)). The ship multiplier is the sum of `WeaponFireRateModifier` over all components ([ComponentStats](ComponentStats.md)). Damage, range, and energy cost multipliers go to the ammunition in the same way. Weapons with [AmmunitionObsolete](AmmunitionObsolete.md) apply the multipliers to the old weapon and ammunition stats ([ShipBuilder.cs:415](../../../Assets/Modules/ShipConstructor/Scripts/Builder/ShipBuilder.cs#L415)).
 
 ### Muzzle flash
 
