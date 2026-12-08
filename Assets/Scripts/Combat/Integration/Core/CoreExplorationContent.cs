@@ -13,8 +13,9 @@ namespace Combat.Integration.Core
     // the seed Seed + i); the key of a hostile objective and of its guardian group is the objective ID. The ships are the
     // legacy builders' ships. The outpost, its turrets and the hive are stationary (E15).
     //
-    // The mode calls CreateShip in BeginTick. Main steps a local battle on the main thread (CoreBattleHost), so the
-    // mapper and its sprite reads are safe there.
+    // The mode calls CreateShip in BeginTick, on the local battle's worker where the platform has threads. The mapper and
+    // its sprite reads need the main thread, so the adapter routes the call there (RunOnMainThread). Every other call
+    // comes from the main thread, so the cache needs no lock.
     public sealed class CoreExplorationContent : IExplorationContent
     {
         public CoreExplorationContent(ExplorationData exploration, CoreShipMapper mapper)
@@ -27,8 +28,14 @@ namespace Combat.Integration.Core
         // The random ships' content keys are 0 to RandomShipCount - 1.
         public int RandomShipCount => _randomShips.Count;
 
-        public ShipDefinition CreateShip(ExplorationShipRole role, long contentKey, int ordinal) =>
-            Map(role, contentKey, ordinal).Definition;
+        // Runs a call on the main thread and returns its result; null runs it at once.
+        public Func<Func<ShipDefinition>, ShipDefinition> RunOnMainThread { get; set; }
+
+        public ShipDefinition CreateShip(ExplorationShipRole role, long contentKey, int ordinal)
+        {
+            ShipDefinition Create() => Map(role, contentKey, ordinal).Definition;
+            return RunOnMainThread != null ? RunOnMainThread(Create) : Create();
+        }
 
         // Cached by role, key and ordinal (E4): a cache by role and key alone gives every guardian of a group the first
         // guardian's ship.

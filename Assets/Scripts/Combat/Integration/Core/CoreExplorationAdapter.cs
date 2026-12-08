@@ -71,9 +71,11 @@ namespace Combat.Integration.Core
             // E10: shadows and static wrecks on, as legacy exploration (ShipFactory.Settings).
             var viewSettings = new CombatViewSettings(damageText: gameSettings.ShowDamage, shadows: true, staticWrecks: true,
                 trails: gameSettings.QualityMode >= 0);
-            // No asteroids and no combat planet: the scene draws the planet's surface (PlanetBackground).
-            Initialize(mapper, pilots, new LocalBattleSource(runner, trees, PlayerSide), new CoreLegacyFraming(), torus, false,
-                viewSettings);
+            // No asteroids and no combat planet: the scene draws the planet's surface (PlanetBackground). The battle steps
+            // on a worker where the platform has threads; the mode's ship mapping waits for the main thread.
+            Initialize(mapper, pilots, new LocalBattleSource(runner, trees, PlayerSide, worker: true),
+                new CoreLegacyFraming(), torus, false, viewSettings);
+            _setup.Content.RunOnMainThread = call => OnMainThread(call);
 #if UNITY_EDITOR
             // Phase 5b, step 3: the Combat > Effect Preview window.
             _effectPreview = new CoreEffectPreview(Renderer, VisualEffects, Sounds, database, resourceLocator,

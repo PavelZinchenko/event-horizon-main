@@ -23,13 +23,13 @@
 
 ## Planned (battle simulator — `docs/issues/battle_simulator.md`)
 - [ ] Unity check of `Weapon.MagazineFireRate`: a test mod machine gun in a legacy and a core battle (#163)
-- [ ] Frontier: port `Weapon.MagazineFireRate` (schema, legacy `MachineGun`) before it takes the next `ModulesShared`; the shared `CoreWeaponMapper` reads it
 - [ ] Performance gate: set a snapshot budget or close the risk; R1 measured 0.34 ms per tick at R2 (2026-11-12) (`TODO/battle_simulator_core.md`, risk 3)
 - [ ] Phase 7: repeat the network bandwidth and drift rows with real ships, with 8-bit resource precision (`TODO/battle_simulator_network.md`, "Open after the gate")
 - [ ] Set the missile correction budget (300-byte placeholder) from a playable scene (`TODO/battle_simulator_network.md`, "Open after the gate")
 - [ ] Phase 7: add a satellite carrier to the harness `Turrets` scene; measure copy satellite drift and predicted muzzle offset (`TODO/battle_simulator_phase5.md`, 12c finding 7)
 - [ ] Core AI: read the effective engine (accelerator scale and limit, engine without energy) from `ShipState` (`TODO/battle_simulator_phase5.md`, 9c question 10)
 - [In Progress] Frontier satellite features: custom mount points, steadiness, destroyable satellites with respawn (`event-horizon-frontier/TODO/satellite_mount_points.md`; phase 8 Unity check and phase 9 step 3 open)
+- [ ] Unity check of core worker threads: roster battle with ship selection and `ByOrder`, exploration with guardians and outposts; beam stays on the barrel
 - [ ] Unity check of `Satellite.Collider`: a test mod satellite with its own shapes, hit in a core battle
 - [ ] Core combat scene: decide the camera whip toward a new player ship (`TODO/battle_simulator_scene.md`, step 4)
 - [ ] Cost test of the AI threat cut-off (more than 30 pilots) on the new simulator; remove it if not needed (`TODO/battle_simulator_phase4.md`, Targets (7c))
@@ -40,7 +40,6 @@
 - [ ] Owner check of stationary starbases (exploration plan, step 5b): core battle with a starbase, online duel (`event-horizon-frontier/TODO/exploration_main.md`)
 - [In Progress] Migration phase 7: online duel (`TODO/battle_simulator_phase7.md`); release gates and GitHub alpha deferred (`TODO/battle_simulator_migration.md`)
 - [ ] Parametric ammunition in the core: Unity check with a test mod, two-device duel with `RANDOM` and `RANDOM_ONCE`, cost with about 1000 bullets (`TODO/battle_simulator_parametric.md`)
-- [ ] Frontier: move the `ExpressionParser` submodule with `ModulesShared`; the shared `CoreParametricPath` needs `RandomSourceScope`
 - [ ] Duel rule for `CaptureDrones` and `DriveDronesCrazy`; interim: no effect with remote owners (`TODO/battle_simulator_phase5.md`, H9)
 - [ ] Duel clock pause on a network gap (deferred proposal; `TODO/battle_simulator_phase7.md`, step 8 item 4)
 - [ ] Verify the tractor beam rope anchor (`autoConfigureConnectedAnchor`) in Unity (`TODO/battle_simulator_physics.md`, P4 risk 3)

@@ -119,10 +119,11 @@ namespace Combat.Integration.Core
             // Step 4: the power saving mode draws no engine trails (legacy TrailRendererPool).
             var viewSettings = new CombatViewSettings(damageText: gameSettings.ShowDamage, shadows: false, staticWrecks: false,
                 trails: gameSettings.QualityMode >= 0);
-            // The peer deploys its own ships: a duel runs only the player commander, each frame.
+            // The peer deploys its own ships: a duel runs only the player commander, each frame. A local battle steps on
+            // a worker where the platform has threads, so the commanders run there (BeforeStep).
             IBattleSource source = duel != null
                 ? new CoreDuelSource(duel, RunPlayerCommander)
-                : new LocalBattleSource(runner, trees, PlayerSide);
+                : new LocalBattleSource(runner, trees, PlayerSide, worker: true);
             Initialize(mapper, pilots, source, new CoreLegacyFraming(), torus, asteroids != null, viewSettings);
             // Step 10: the legacy planet, presentation only (D8).
             if (!rules.DisablePlanet)
@@ -299,7 +300,8 @@ namespace Combat.Integration.Core
         // Legacy Scene.UpdateEnemies: the player stays in the middle when more than one enemy is active.
         protected override bool CameraCentersPlayer => Count(CombatSide.Enemy, ShipStatus.Active) > 1;
 
-        // The commanders deploy by the roster rules.
+        // The commanders deploy by the roster rules. On the local battle's worker, the slots show the last handled
+        // snapshot, up to a frame behind the battle.
         protected override void BeforeStep()
         {
             RunEnemyCommander();
@@ -534,9 +536,18 @@ namespace Combat.Integration.Core
             _nextDeployTick[(int)CombatSide.Player] = CommandTick + DeployDelayTicks;
             if (_duel != null && _selectionDeadline == NoDeadline)
                 _selectionDeadline = CommandTick + SelectionLimitTicks;
+            OnMainThread(OpenSelectionPanel);
+        }
+
+        // The panel is Unity UI: on the local battle's worker, the commander waits for the main thread.
+        private bool OpenSelectionPanel()
+        {
             var panel = _shipSelectionPanel.Value;
-            if (panel)
-                panel.Open();
+            if (!panel)
+                return false;
+
+            panel.Open();
+            return true;
         }
 
         private void TryDeploy(Slot slot)
