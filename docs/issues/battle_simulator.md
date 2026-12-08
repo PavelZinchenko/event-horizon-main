@@ -102,7 +102,7 @@ The analysis was done by reading the code on 2026-10-11. No issue was reproduced
 **Problem.** Hot paths allocate memory or create GameObjects.
 
 **Evidence.**
-- `CompositeEffect.Create` makes a new `GameObject` for every data-driven effect ([CompositeEffect.cs:14](../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L14)). Bullet hit and trail triggers call it often.
+- `CompositeEffect.Create` makes a new `GameObject` for every data-driven effect ([CompositeEffect.cs:14](../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L15)). Bullet hit and trail triggers call it often.
 - `ThreatList.Update` allocates a `List<IUnit>` on every update for every ship ([ThreatList.cs:49](../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/ThreatList.cs#L49)).
 - `DroneReplicator` runs LINQ every step ([DroneReplicator.cs:43](../../Assets/Modules/BattleSimulator/Scripts/Combat/Component/Systems/DroneBays/DroneReplicator.cs#L43)).
 - `GetEnemyForMissile` creates a `System.Random` for each candidate ([ShipListExtensions.cs:208](../../Assets/Modules/BattleSimulator/Scripts/Combat/Scene/ShipListExtensions.cs#L208)). Instances created in the same millisecond share a seed, so camouflage rolls correlate.

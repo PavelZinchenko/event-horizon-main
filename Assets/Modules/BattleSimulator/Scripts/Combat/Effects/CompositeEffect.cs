@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Combat.Component.Body;
+using Combat.Component.Bullet.Lifetime;
 using Combat.Factory;
 using GameDatabase.DataModel;
 using GameDatabase.Extensions;
@@ -76,6 +77,21 @@ namespace Combat.Effects
             _velocity = velocity;
             _angularVelocity = angularVelocity;
             _isAutomatic = true;
+            _followed = null;
+        }
+
+        // SyncLifetimeWithBullet: the life is the bullet's share of the lifetime it had at this call, read each frame,
+        // and the bullet disposes the effect. A frame clock ended the effect up to one physics tick before the bullet,
+        // which expires on a tick. A bullet with no lifetime left plays the whole record.
+        public void Follow(ILifetime lifetime)
+        {
+            var left = lifetime.Left;
+            Run(left, Vector2.zero, 0);
+            if (left > 0.01f)
+            {
+                _followed = lifetime;
+                _followedStart = left;
+            }
         }
 
         public void Initialize(IBody parent, VisualEffect effectData, EffectFactory factory)
@@ -127,12 +143,20 @@ namespace Combat.Effects
             {
                 Position += _velocity * deltaTime;
                 Rotation += _angularVelocity * deltaTime;
-                Life -= deltaTime / _lifetime;
 
-                if (Life <= 0)
+                if (_followed != null)
                 {
-                    Dispose();
-                    return;
+                    Life = Mathf.Clamp01(_followed.Left / _followedStart);
+                }
+                else
+                {
+                    Life -= deltaTime / _lifetime;
+
+                    if (Life <= 0)
+                    {
+                        Dispose();
+                        return;
+                    }
                 }
             }
 
@@ -299,6 +323,8 @@ namespace Combat.Effects
         private float _angularVelocity;
         private float _lifetime;
         private bool _isAutomatic;
+        private ILifetime _followed;
+        private float _followedStart;
 
         private float _totalElapsedTime;
         private float _lifetimeMax;

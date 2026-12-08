@@ -36,7 +36,7 @@ namespace Combat.Component.Bullet.Action
                 _effect.Size = _size;
             }
 
-            _effect.Run(_bullet.Lifetime.Left, Vector2.zero, 0);
+            _effect.Follow(_bullet.Lifetime);
             return CollisionEffect.None;
         }
 

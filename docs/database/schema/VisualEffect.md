@@ -36,8 +36,8 @@ The record also has the [common fields](index.md#common-fields).
 | `Color` | color | white | Element color. |
 | `Quantity` | int | 1, 1…100 | Copies of the element. The copies share all values. Only elements with random motion (`Smoke`, `Spark`, `Lightning`) look different. |
 | `Size` | float | 1, 0.001…100 | Element size, relative to the effect size. `Spark`: also the speed of the sparks. `Shake`: the strength. |
-| `GrowthRate` | float | 0, −1…100 | Size change over the element's life: size = `Size × (1 + GrowthRate × (1 − life))` ([CompositeEffect.cs:196](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L196)). −1 shrinks to 0. |
-| `TurnRate` | float | 0, −1000…1000 | Total rotation in degrees over the element's life, not per second ([CompositeEffect.cs:198](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L198)). |
+| `GrowthRate` | float | 0, −1…100 | Size change over the element's life: size = `Size × (1 + GrowthRate × (1 − life))` ([CompositeEffect.cs:196](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L220)). −1 shrinks to 0. |
+| `TurnRate` | float | 0, −1000…1000 | Total rotation in degrees over the element's life, not per second ([CompositeEffect.cs:198](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L222)). |
 | `StartTime` | float | 0…1000 | Start of the element on the timeline. |
 | `Lifetime` | float | 1, 0…1000 | Duration of the element on the timeline. Must be above 0 (see [Data rules](#data-rules)). |
 | `ParticleSize` | float | 1, 0.001…100 | `Smoke`, `SmokeAdditive`: strength of the random variation in position, size, color, and spin. `Spark`: scale of each spark. `Lightning`, `LightningStrike`: line thickness. `Laser`: beam width. Other types ignore it. |
@@ -51,10 +51,10 @@ The record also has the [common fields](index.md#common-fields).
 
 ### Timeline
 
-1. The timeline length *T* is the largest `StartTime + Lifetime` of all elements ([CompositeEffect.cs:101](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L101)).
-2. The caller plays the effect for a duration *L*. A *L* of 0.01 or less means *T* ([CompositeEffect.cs:75](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L75)).
-3. The effect stretches the timeline to *L*: at real time *t*, the timeline time is `t × T / L` ([CompositeEffect.cs:169](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L169)). `StartTime` and `Lifetime` are therefore relative values unless the caller passes 0.
-4. An element is visible from `StartTime` to `StartTime + Lifetime`, or from `StartTime` on with `Loop` ([CompositeEffect.cs:203](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L203)).
+1. The timeline length *T* is the largest `StartTime + Lifetime` of all elements ([CompositeEffect.cs:101](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L117)).
+2. The caller plays the effect for a duration *L*. A *L* of 0.01 or less means *T* ([CompositeEffect.cs:75](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L76)).
+3. The effect stretches the timeline to *L*: at real time *t*, the timeline time is `t × T / L` ([CompositeEffect.cs:169](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L193)). `StartTime` and `Lifetime` are therefore relative values unless the caller passes 0.
+4. An element is visible from `StartTime` to `StartTime + Lifetime`, or from `StartTime` on with `Loop` ([CompositeEffect.cs:203](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Effects/CompositeEffect.cs#L227)).
 5. An element's life goes from 1 to 0 over its `Lifetime`. Most element prefabs fade with their life.
 
 Callers and their duration *L*:
