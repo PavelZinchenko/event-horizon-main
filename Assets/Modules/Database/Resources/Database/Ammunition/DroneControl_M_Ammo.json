@@ -20,13 +20,9 @@
       "Condition": 3,
       "EffectType": 1,
       "VisualEffect": 27,
+      "AudioClip": "launch_02",
       "Size": 0.75,
       "Lifetime": 0.2
-    },
-    {
-      "Condition": 6,
-      "EffectType": 1,
-      "AudioClip": "launch_02"
     }
   ],
   "Effects": [

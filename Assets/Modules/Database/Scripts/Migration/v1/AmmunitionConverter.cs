@@ -194,9 +194,18 @@ namespace DatabaseMigration.v1
                 });
             }
 
+            var conditions = DetonateIfExpired(type)
+                ? new[] { BulletTriggerCondition.Detonated, BulletTriggerCondition.Expired }
+                : new[] { BulletTriggerCondition.Detonated };
+
+            // A single-target bullet without hit points detonates only at its first hit, in the same tick, so the hit
+            // sound joins the hit effect trigger.
+            var hitEffect = GetHitEffect(item);
+            var hitSoundOnHit = hitEffect != null && !string.IsNullOrEmpty(item.HitSound) && !IsDot(type) &&
+                item.HitPoints == 0 && !DetonateIfExpired(type);
+
             // Both factories multiply the hit effect size by the bullet scale: legacy shows 1.5 × Size², so the trigger
             // size is 1.5 × Size / k for a bullet scale of Size × k.
-            var hitEffect = GetHitEffect(item);
             if (hitEffect != null)
             {
                 triggers.Add(new BulletTriggerSerializable
@@ -204,16 +213,13 @@ namespace DatabaseMigration.v1
                     Condition = BulletTriggerCondition.Hit,
                     EffectType = BulletEffectType.PlaySfx,
                     VisualEffect = GetEffectId(hitEffect),
+                    AudioClip = hitSoundOnHit ? item.HitSound : null,
                     Size = Div(Mul(1.5m, item.Size), prefab.K),
                     Lifetime = 0.2f,
                 });
             }
 
-            var conditions = DetonateIfExpired(type)
-                ? new[] { BulletTriggerCondition.Detonated, BulletTriggerCondition.Expired }
-                : new[] { BulletTriggerCondition.Detonated };
-
-            if (!string.IsNullOrEmpty(item.HitSound))
+            if (!string.IsNullOrEmpty(item.HitSound) && !hitSoundOnHit)
                 foreach (var condition in conditions)
                     triggers.Add(new BulletTriggerSerializable { Condition = condition, EffectType = BulletEffectType.PlaySfx, AudioClip = item.HitSound });
 
@@ -232,6 +238,8 @@ namespace DatabaseMigration.v1
                     var trigger = Spawn(condition, child);
                     trigger.Quantity = 20;
                     trigger.RandomFactor = 0.75f;
+                    // The bomb plays the fire sound of the fragments once, not 20 times at the same moment.
+                    trigger.AudioClip = string.IsNullOrEmpty(coupled.FireSound) ? null : coupled.FireSound;
                     // Legacy fragments keep the colour of their own record.
                     trigger.Color = string.IsNullOrEmpty(coupled.Color) ? "#FFFFFF" : coupled.Color;
                     trigger.ColorMode = ColorMode.UseMyOwn;
@@ -265,6 +273,8 @@ namespace DatabaseMigration.v1
             fragment.DamageType = parent.DamageType;
             fragment.Range = parent.AreaOfEffect;
             fragment.CoupledAmmunitionId = 0;
+            // The spawn trigger of the parent plays it.
+            fragment.FireSound = null;
             return ConvertRecord(fragment, _nextAmmunitionId++, name + "_Fragment", null);
         }
 

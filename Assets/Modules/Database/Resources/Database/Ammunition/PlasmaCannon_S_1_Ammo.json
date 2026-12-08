@@ -20,13 +20,9 @@
       "Condition": 3,
       "EffectType": 1,
       "VisualEffect": 1,
+      "AudioClip": "hit_03",
       "Size": 0.625,
       "Lifetime": 0.2
-    },
-    {
-      "Condition": 6,
-      "EffectType": 1,
-      "AudioClip": "hit_03"
     }
   ],
   "Effects": [

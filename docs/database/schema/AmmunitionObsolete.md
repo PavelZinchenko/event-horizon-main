@@ -118,10 +118,10 @@ Classes that are not beams or areas act on the first target only, then self-dest
 | `Recoil` | `Body.Recoil` | Copy; 0 for bound classes and `IgnoresShipVelocity` bullets, as legacy. |
 | `Impulse` (strike) | `Impulse` effect | Classes with a direct impulse (`Common`, `Fragment`, `Singularity`, `AcidRocket`, `EmpMissile`) and `Impulse` above 0: `Power` = `Impulse`, `Factor` 1, `DamageType` `Impact`. |
 | `AreaOfEffect` | Child area bullet `Body.Size` | 2 × `AreaOfEffect`. |
-| `CoupledAmmunitionId` | `SpawnBullet` trigger | `FragBomb` only: 20 copies of the coupled record, random factor 0.75. The copy takes the parent's `Damage` and `DamageType`, and `Range` = the parent's `AreaOfEffect`. It keeps the coupled record's colour (`UseMyOwn`; white without one). |
+| `CoupledAmmunitionId` | `SpawnBullet` trigger | `FragBomb` only: 20 copies of the coupled record, random factor 0.75. The copy takes the parent's `Damage` and `DamageType`, and `Range` = the parent's `AreaOfEffect`. It keeps the coupled record's colour (`UseMyOwn`; white without one). The spawn trigger plays the coupled `FireSound`, and the copy has none: 20 fragments would play it at the same moment. |
 | `InitialPosition` | — | Dropped: no legacy code reads it. |
 | `FireSound` | `PlaySfx` trigger, `Created` | `AudioClip` = `FireSound`. |
-| `HitSound` | `PlaySfx` trigger, `Detonated` | Also on `Expired` for the classes that detonate when they expire. |
+| `HitSound` | `PlaySfx` trigger, `Detonated` | Also on `Expired` for the classes that detonate when they expire. A single-target class (`HitFirstTarget`) with `HitPoints` 0 that does not detonate on expiry puts it in the `HitEffectPrefab` trigger instead: such a bullet detonates only at its first hit, in the same tick. |
 | `HitEffectPrefab` | `PlaySfx` trigger, `Hit` | See [Visual effects](#visual-effects). Trigger `Size` = 1.5 × `Size` / k, `Lifetime` 0.2: both factories multiply the effect size by the bullet scale, so legacy shows 1.5 × `Size`². |
 | `BulletPrefab` | `Body.BulletPrefab` | See [Hit radius](#hit-radius). A missing name is `Laser` for beams and `Plasma2` for the other classes. |
 | class rules | `Body` flags, `ImpactType` | `CanBeDisarmed` = the class rule and `Impulse` below 0.5. `FriendlyFire` only for `RepairRay`. `AiBulletBehavior` = `GetBehaviorType()`. `AttachedToParent` = `IsBoundToCannon()`. `ImpactType`: `DamageOverTime` for beams, `Acid`, `Aura` and `DamageOverTime`; else `HitFirstTarget`. |
@@ -231,6 +231,8 @@ A `PlaySfx` composite on a bullet has size = bullet scale × trigger `Size`. An 
 9. The web slows ships and drones, not missiles. It is stronger than legacy on light targets and weaker on heavy ones. Charge scales the radius and the damage of area bullets, not their lifetime.
 10. The muzzle flash size is `Body.Size`, so bullets with k ≠ 1 get a flash k times the legacy one.
 11. The AI reads the capability from the effects (`EnergySiphon` is `DamageEnemy`, `RepairRay` only `RepairAlly`), and the hit range is `Range` + body size for projectiles, so short-range bombs look shorter to the AI.
+12. `RailGun_L_1_Ammo` lost its `FireSound` trigger by hand after the conversion: its weapon plays the same clip as `ShotSound`, so legacy played it twice.
+13. Legacy played a clip at most three times per frame, so 20 `FragBomb` fragments played their fire sound three times. The bomb now plays it once.
 
 *Tools/Database/Convert Obsolete Ammunition* ([AmmunitionConversionRunner.cs](../../../Assets/Modules/Database/Unity/Editor/AmmunitionConversionRunner.cs)) runs it on the built-in catalog. It writes the files in the Database Editor format, deletes the obsolete files, and copies three images the new records need. With no obsolete records it does nothing. [AmmunitionConverterTests](../../../Assets/Modules/Database/Tests/AmmunitionConverterTests.cs) convert the 81 former built-in records from a fixture.
 

@@ -89,6 +89,28 @@ namespace GameDatabase.Tests
             var hit = item.Triggers.Single(trigger => trigger.Condition == BulletTriggerCondition.Hit);
             Assert.AreEqual(1, hit.VisualEffect);
             Assert.AreEqual(0.625f, hit.Size);
+            Assert.AreEqual("hit_03", hit.AudioClip, "a single-target bullet plays the hit sound with the hit effect");
+            Assert.IsFalse(item.Triggers.Any(trigger => trigger.Condition == BulletTriggerCondition.Detonated));
+        }
+
+        [TestCase(AmmunitionClassObsolete.Common, 2)]
+        [TestCase(AmmunitionClassObsolete.LaserBeam, 0)]
+        [TestCase(AmmunitionClassObsolete.Bomb, 0)]
+        public void HitSoundStaysOnDetonation(AmmunitionClassObsolete type, int hitPoints)
+        {
+            // A bullet with hit points can detonate without a hit, a beam hits without detonating, and a bomb also
+            // detonates when it expires.
+            var converter = new AmmunitionConverter(FirstAmmunitionId, FirstPrefabId, FirstEffectId);
+            var record = new AmmunitionObsoleteSerializable
+            {
+                Id = 1, AmmunitionClass = type, HitPoints = hitPoints, Size = 1f, Velocity = 10f, Range = 10f, LifeTime = 1f,
+                AreaOfEffect = 1f, HitSound = "hit_01", HitEffectPrefab = "FlashAdditive",
+            };
+            var item = Find(converter.Convert(record, null, "Test"), 1);
+
+            Assert.IsNull(item.Triggers.Single(trigger => trigger.Condition == BulletTriggerCondition.Hit).AudioClip);
+            Assert.AreEqual("hit_01", item.Triggers.Single(trigger => trigger.Condition == BulletTriggerCondition.Detonated &&
+                trigger.EffectType == BulletEffectType.PlaySfx).AudioClip);
         }
 
         [Test]
@@ -141,8 +163,12 @@ namespace GameDatabase.Tests
             Assert.IsTrue(spawns.All(trigger => trigger.Quantity == 20 && trigger.RandomFactor == 0.75f));
             Assert.IsTrue(spawns.All(trigger => trigger.ColorMode == ColorMode.UseMyOwn && trigger.Color == "#FFE2A7"));
 
+            // The bomb plays the fragment fire sound once; 20 fragments would play it at the same moment.
+            Assert.IsTrue(spawns.All(trigger => trigger.AudioClip == "shot_03"));
+
             var fragment = Find(output, spawns[0].Ammunition);
             Assert.AreNotEqual(48, fragment.Id);
+            Assert.IsFalse(fragment.Triggers.Any(trigger => trigger.Condition == BulletTriggerCondition.Created));
             Assert.AreEqual(10f, fragment.Body.Range);
             Assert.AreEqual(2, fragment.Effects.Length);
             AssertEffect(fragment.Effects[0], ImpactEffectType.Damage, DamageType.Impact, 6f);

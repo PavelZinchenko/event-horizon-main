@@ -13,21 +13,12 @@
   },
   "Triggers": [
     {
-      "Condition": 1,
-      "EffectType": 1,
-      "AudioClip": "explosion_03"
-    },
-    {
       "Condition": 3,
       "EffectType": 1,
       "VisualEffect": 1,
+      "AudioClip": "hit_02",
       "Size": 1.630435,
       "Lifetime": 0.2
-    },
-    {
-      "Condition": 6,
-      "EffectType": 1,
-      "AudioClip": "hit_02"
     }
   ],
   "Effects": [

@@ -31,6 +31,7 @@
     {
       "Condition": 6,
       "EffectType": 2,
+      "AudioClip": "shot_03",
       "Ammunition": 163,
       "Color": "#FFE2A7",
       "ColorMode": 1,
@@ -40,6 +41,7 @@
     {
       "Condition": 5,
       "EffectType": 2,
+      "AudioClip": "shot_03",
       "Ammunition": 163,
       "Color": "#FFE2A7",
       "ColorMode": 1,

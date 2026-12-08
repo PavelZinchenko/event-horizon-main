@@ -14,13 +14,9 @@
       "Condition": 3,
       "EffectType": 1,
       "VisualEffect": 27,
+      "AudioClip": "explosion_08",
       "Size": 0.3,
       "Lifetime": 0.2
-    },
-    {
-      "Condition": 6,
-      "EffectType": 1,
-      "AudioClip": "explosion_08"
     }
   ],
   "Effects": [
