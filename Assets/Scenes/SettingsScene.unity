@@ -3163,7 +3163,6 @@ RectTransform:
   - {fileID: 734873851}
   - {fileID: 1876462366}
   - {fileID: 68304044}
-  - {fileID: 1439284472}
   m_Father: {fileID: 888996155961429389}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -3348,7 +3347,7 @@ RectTransform:
   m_Children:
   - {fileID: 1117385189}
   - {fileID: 533791443}
-  m_Father: {fileID: 1427961818}
+  m_Father: {fileID: 8041694032880643934}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
@@ -6061,7 +6060,7 @@ MonoBehaviour:
   Editor: 0
   Android: 3
   Ios: 3
-  Standalone: 0
+  Standalone: 3
   WebGL: 0
   Premium: 0
   Online: 0
@@ -19519,7 +19518,7 @@ MonoBehaviour:
     m_Top: 64
     m_Bottom: 64
   m_ChildAlignment: 1
-  m_Spacing: 0
+  m_Spacing: 8
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 1
@@ -20176,7 +20175,6 @@ GameObject:
   - component: {fileID: 2195449468168100711}
   - component: {fileID: 651075769978163530}
   - component: {fileID: 5188813445694328167}
-  - component: {fileID: 7122389399332153609}
   - component: {fileID: 7122389399332153608}
   m_Layer: 5
   m_Name: Account
@@ -22667,7 +22665,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3305604557287727156}
+  m_GameObject: {fileID: 7525916460728611762}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3950dc6dfa09165418a4a1a27a632394, type: 3}
@@ -23023,6 +23021,7 @@ GameObject:
   - component: {fileID: 8041694032880643934}
   - component: {fileID: 2454654406772044683}
   - component: {fileID: 2821471370638025235}
+  - component: {fileID: 7122389399332153609}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -23296,6 +23295,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 888996155961429389}
+  - {fileID: 1439284472}
   m_Father: {fileID: 8324911617198633299}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
