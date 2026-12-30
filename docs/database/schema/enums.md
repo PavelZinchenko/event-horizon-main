@@ -30,9 +30,20 @@ Selects the table of a record. See the [schema index](index.md#tables-by-domain)
 | ---: | --- | --- |
 | 0 | `Common` | A normal ship. Can be an enemy, a player ship, or a market ship. |
 | 1 | `Drone` | Launched from drone bays. Never a fleet ship. |
-| 2 | `Starbase` | A faction base. Selected by `ShipBuildQuery.Starbases`. Immune to teleport effects. |
-| 3 | `Special` | Scenario-only hulls (outposts, turrets). Excluded from all ship queries. Immune to teleport effects. |
+| 2 | `Starbase` | A faction base. Selected by `ShipBuildQuery.Starbases`. |
+| 3 | `Special` | Scenario-only hulls (outposts, turrets). Excluded from all ship queries. |
 | 4 | `Flagship` | A boss. Appears as boss enemies and can be a player ship. |
+
+### ShipMobilityType
+
+The switch of [Ship.Mobility](Ship.md#shipmobility).
+
+| Value | Name | Meaning |
+| ---: | --- | --- |
+| 0 | `Mobile` | The engine moves and turns the ship. |
+| 1 | `Anchored` | Position locked. The pilot turns the ship at `RotationSpeed`. |
+| 2 | `Spinning` | Position locked. The ship spins at `RotationSpeed`. |
+| 3 | `Static` | Position and rotation locked. |
 
 ### ShipRarity
 
@@ -219,7 +230,7 @@ What an `ImpactEffect` does on contact. `Power` is the strength. `Factor` is a s
 | 7 | `Repair` | Repairs allies; harms enemies × `Factor`. |
 | 8 | `RestoreLifetime` | The bullet starts with less lifetime and gains lifetime on hits. |
 | 9 | `Devour` | Damages ships, shields, and limbs. Destroys asteroids and other bullets. A hit on a starbase destroys the bullet. |
-| 10 | `Teleport` | Moves the target forward. Starbases and special ships are immune. |
+| 10 | `Teleport` | Moves the target forward. Hulls with `Features.TeleportImmunity` are immune. |
 | 11 | `DrainShield` | Damages the shield only. |
 | 12 | `DriveDronesCrazy` | Makes drones attack everyone. |
 | 13 | `IgnoreShield` | Damage from this ammunition bypasses shields. |

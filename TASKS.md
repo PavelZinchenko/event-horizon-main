@@ -30,6 +30,8 @@
 - [ ] Core AI: read the effective engine (accelerator scale and limit, engine without energy) from `ShipState` (`TODO/battle_simulator_phase5.md`, 9c question 10)
 - [In Progress] Frontier satellite features: custom mount points, steadiness, destroyable satellites with respawn (`event-horizon-frontier/TODO/satellite_mount_points.md`; phase 8 Unity check and phase 9 step 3 open)
 - [ ] Unity check of core worker threads: roster battle with ship selection and `ByOrder`, exploration with guardians and outposts; beam stays on the barrel
+- [ ] Unity check of `Ship.Mobility`: starbase spin, outpost, turret and hive locks, teleport immunity, a 1.7 mod with a starbase; legacy and core
+- [ ] Port the rest of the Frontier code that ModulesShared `6920ca4` needs: inert reasons (`e70fd359`), sound mixing (`ab6d8860`), recharge on cooldown (`ad687a35`)
 - [ ] Unity check of `Satellite.Collider`: a test mod satellite with its own shapes, hit in a core battle
 - [ ] Core combat scene: decide the camera whip toward a new player ship (`TODO/battle_simulator_scene.md`, step 4)
 - [ ] Cost test of the AI threat cut-off (more than 30 pilots) on the new simulator; remove it if not needed (`TODO/battle_simulator_phase4.md`, Targets (7c))

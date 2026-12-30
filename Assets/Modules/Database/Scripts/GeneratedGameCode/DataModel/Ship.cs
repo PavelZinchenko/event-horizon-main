@@ -39,6 +39,7 @@ namespace GameDatabase.DataModel
 			ModelScale = Utilites.MathEx.Clamp(serializable.ModelScale, 0.1f, 500f);
 			EngineColor = new ColorData(serializable.EngineColor);
 			Engines = new ImmutableCollection<Engine>(serializable.Engines?.Select(item => Engine.Create(item, loader)));
+			Mobility = ShipMobility.Create(serializable.Mobility, loader);
 			Layout = new Layout(serializable.Layout);
 			Barrels = new ImmutableCollection<Barrel>(serializable.Barrels?.Select(item => Barrel.Create(item, loader)));
 			Features = ShipFeatures.Create(serializable.Features, loader);
@@ -65,6 +66,7 @@ namespace GameDatabase.DataModel
 		public float ModelScale { get; private set; }
 		public ColorData EngineColor { get; private set; }
 		public ImmutableCollection<Engine> Engines { get; private set; }
+		public ShipMobility Mobility { get; private set; }
 		public Layout Layout { get; private set; }
 		public ImmutableCollection<Barrel> Barrels { get; private set; }
 		public ShipFeatures Features { get; private set; }

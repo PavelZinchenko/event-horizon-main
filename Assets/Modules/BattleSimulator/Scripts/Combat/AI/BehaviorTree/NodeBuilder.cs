@@ -62,12 +62,15 @@ namespace Combat.Ai.BehaviorTree
             {
                 get
                 {
-                    if (Ship.Specification.Stats.ShipModel.ShipType == GameDatabase.Enums.ShipType.Starbase) return false;
+                    if (Ship.Specification.Stats.ShipModel.Mobility.Type != GameDatabase.Enums.ShipMobilityType.Mobile) return false;
                     if (Ship.Specification.Stats.EnginePower < 0.1f) return false;
                     if (Ship.Specification.Stats.TurnRate < 0.1f) return false;
                     return true;
                 }
             }
+
+            // The attack nodes may turn the ship to aim: a ship that moves, or an Anchored hull.
+            private bool CanTurn => CanMove || Ship.Specification.Stats.ShipModel.Mobility.Type == GameDatabase.Enums.ShipMobilityType.Anchored;
 
 			private int StrinToId(string name) => _builder._identifiersMap.GetMessageId(name);
 
@@ -265,8 +268,8 @@ namespace Combat.Ai.BehaviorTree
 			public INode Create(BehaviorTreeNode_ForgetSavedTarget content) => new ForgetTargetNode(StrinToId(content.Name));
 			public INode Create(BehaviorTreeNode_EscapeTargetAttackRadius content) => new EscapeAttackRadiusNode();
 			public INode Create(BehaviorTreeNode_HasAdditionalTargets content) => new HasSecondaryTargetsNode();
-			public INode Create(BehaviorTreeNode_AttackMainTarget content) => new AttackMainTargetNode(CanMove && !content.NotMoving);
-			public INode Create(BehaviorTreeNode_AttackAdditionalTargets content) => new AttackSecondaryTargetsNode(CanMove && !content.NotMoving);
+			public INode Create(BehaviorTreeNode_AttackMainTarget content) => new AttackMainTargetNode(CanTurn && !content.NotMoving);
+			public INode Create(BehaviorTreeNode_AttackAdditionalTargets content) => new AttackSecondaryTargetsNode(CanTurn && !content.NotMoving);
             public INode Create(BehaviorTreeNode_AttackTurretTargets content) => new AttackTurretTargets();
             public INode Create(BehaviorTreeNode_HasMothership content) => new MothershipAlive();
             public INode Create(BehaviorTreeNode_TargetAllyStarbase content) => new TargetStarbaseNode(true);

@@ -38,6 +38,7 @@ namespace GameDatabase.DataModel
 			DroneAttackBonus = Utilites.MathEx.Clamp(serializable.DroneAttackBonus, -1f, 100f);
 			DroneDefenseBonus = Utilites.MathEx.Clamp(serializable.DroneDefenseBonus, -1f, 100f);
 			Regeneration = serializable.Regeneration;
+			TeleportImmunity = serializable.TeleportImmunity;
 			BuiltinDevices = new ImmutableCollection<Device>(serializable.BuiltinDevices?.Select(item => loader.GetDevice(new ItemId<Device>(item), true)));
 
 			OnDataDeserialized(serializable, loader);
@@ -57,6 +58,7 @@ namespace GameDatabase.DataModel
 		public float DroneAttackBonus { get; private set; }
 		public float DroneDefenseBonus { get; private set; }
 		public bool Regeneration { get; private set; }
+		public bool TeleportImmunity { get; private set; }
 		public ImmutableCollection<Device> BuiltinDevices { get; private set; }
 
 		public static ShipFeatures DefaultValue { get; private set; }= new(new(), null);

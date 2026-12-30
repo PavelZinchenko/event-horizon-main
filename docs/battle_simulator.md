@@ -275,7 +275,7 @@ Public entry points:
 | `CreateShip` | any | any `IControllerFactory` |
 | `CreateDrone` | owner's side | drone AI |
 | `CreateClone` | owner's side | clone AI |
-| `CreateStarbase` | any | starbase AI; engine replaced by `StarbaseEngine` (slow spin) |
+| `CreateStarbase` | any | starbase AI; engine and locks from [`Ship.Mobility`](database/schema/Ship.md#shipmobility) |
 | `CreateTurret` | any | starbase AI; engine replaced by `NullEngine` |
 
 ### Ship physics step
@@ -461,7 +461,7 @@ Stats come from [`BulletStats`](../Assets/Modules/BattleSimulator/Scripts/Combat
 | `SlowDown` | `SlowDownAction` |
 | `CaptureDrones`, `DriveDronesCrazy` | `AffectDroneAction` (changes `Type.Owner` of drones and missiles) |
 | `Repair`, `RechargeShield`, `RechargeEnergy` | `RepairAction`, `RechargeShieldAction`, `RechargeEnergyAction` (help allies, harm enemies × `Factor`) |
-| `Teleport` | `TeleportAction` (moves target forward; destroys limbs; skips starbases) |
+| `Teleport` | `TeleportAction` (moves target forward; destroys limbs; skips hulls with `TeleportImmunity`) |
 | `DrainShield` | `DamageShieldAction` |
 | `Devour` | `DevourAction` |
 | `IgnoreShield` | `IgnoreShieldAction` |

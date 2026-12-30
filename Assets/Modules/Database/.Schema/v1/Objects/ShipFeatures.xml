@@ -17,6 +17,7 @@
     <member name="DroneDefenseBonus" type="float" minvalue="-1" maxvalue="100" /> 
 
     <member name="Regeneration" type="bool" />
+    <member name="TeleportImmunity" type="bool">Black holes and teleporting bullets do not move the ship</member>
 
     <!-- member name="DamageBonusC" type="float" minvalue="-1" maxvalue="10" /> 
     <member name="DamageBonusL" type="float" minvalue="-1" maxvalue="10" /> 

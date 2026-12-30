@@ -29,6 +29,7 @@ namespace GameDatabase.Enums
 		HasHarpoon = 19,
 		CanRechargeAllies = 20,
 		IsDrone = 50,
+		Mobility = 51,
 		HasKineticResistance = 100,
 		HasHighManeuverability = 101,
 		HasHighRammingDamage = 102,

@@ -84,9 +84,11 @@ namespace Combat.Ai.BehaviorTree
         {
             const float minEnginePower = 0.1f;
             var stats = _ship.Specification.Stats;
-            if (stats.ShipModel.ShipType == GameDatabase.Enums.ShipType.Starbase) return false;
+            if (stats.ShipModel.Mobility.Type != GameDatabase.Enums.ShipMobilityType.Mobile) return false;
             return stats.EnginePower > minEnginePower && stats.TurnRate > minEnginePower;
         }
+
+        public bool Create(BehaviorNodeRequirement_Mobility content) => _ship.Specification.Stats.ShipModel.Mobility.Type == content.Mobility;
 
         public bool Create(BehaviorNodeRequirement_HasAnyWeapon content) => _capabilities.Weapons.Count > 0;
 		public bool Create(BehaviorNodeRequirement_AiLevel content) => content.DifficultyLevel == _settings.AiLevel;

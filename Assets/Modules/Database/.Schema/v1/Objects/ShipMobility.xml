@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data name="ShipMobility" type="struct" switch="Type" >
+    <member name="Type" type="enum" typeid="ShipMobilityType" />
+    <member name="RotationSpeed" type="float" minvalue="0" maxvalue="360" default="10" case="Anchored,Spinning" >Degrees per second. Anchored: maximum turn speed and turn acceleration. Spinning: spin speed. Anchored with 0 cannot turn</member>
+</data>

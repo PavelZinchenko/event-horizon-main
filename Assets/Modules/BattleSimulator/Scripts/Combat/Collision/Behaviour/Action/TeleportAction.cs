@@ -60,8 +60,7 @@ namespace Combat.Collision.Behaviour.Action
             if (target.Type.Class != UnitClass.Ship && target.Type.Class != UnitClass.Drone) return false;
             if (target is not IShip ship) return false;
 
-            var shipType = ship.Specification.Stats.ShipModel.ShipType;
-            if (shipType == GameDatabase.Enums.ShipType.Starbase || shipType == GameDatabase.Enums.ShipType.Special) return false;
+            if (ship.Specification.Stats.ShipModel.Features.TeleportImmunity) return false;
 
             return true;
         }

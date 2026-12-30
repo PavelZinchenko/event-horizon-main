@@ -10,6 +10,9 @@
   "ModelImage": "turret_platform_1",
   "ModelScale": 2.0,
   "EngineColor": "#407F7FFF",
+  "Mobility": {
+    "Type": 3
+  },
   "Layout": "0000111000000111111100012111112100222444222022224442222222244422222222444222202224442220012111112100011111110000001110000",
   "Barrels": [
     {
@@ -18,6 +21,9 @@
       "Size": 1.0
     }
   ],
+  "Features": {
+    "TeleportImmunity": true
+  },
   "Satellites": [
     {
       "Position": {

@@ -26,6 +26,9 @@ namespace DatabaseMigration.v1
             foreach (var ship in Content.ShipList)
                 AddDefaultMountPoints(ship);
 
+            foreach (var ship in Content.ShipList)
+                SetMobility(ship);
+
             foreach (var build in Content.ShipBuildList)
                 ConvertSatelliteBuilds(build);
 
@@ -35,6 +38,45 @@ namespace DatabaseMigration.v1
             foreach (var fleet in Content.FleetList)
                 ConvertFleet(fleet);
 		}
+
+        // Ship.Mobility and Features.TeleportImmunity replace the rules that used ShipType and
+        // the combat prefab. A starbase spun at 10 deg/s on a fixed position. A combat prefab
+        // replaces the model image with the same name, and five of them lock the body. Outposts
+        // and turrets need no rule here: the game builds them Static whatever their hull.
+        private static void SetMobility(ShipSerializable ship)
+        {
+            if (ship.Disabled) return;
+
+            if (ship.ShipType == ShipType.Starbase || ship.ShipType == ShipType.Special)
+            {
+                ship.Features ??= new ShipFeaturesSerializable();
+                ship.Features.TeleportImmunity = true;
+            }
+
+            if (ship.Mobility != null && ship.Mobility.Type != ShipMobilityType.Mobile) return;
+
+            var type = ship.ShipType == ShipType.Starbase ? ShipMobilityType.Spinning : PrefabMobility(ship.ModelImage);
+            if (type != ShipMobilityType.Mobile)
+                ship.Mobility = new ShipMobilitySerializable { Type = type, RotationSpeed = StarbaseRotationSpeed };
+        }
+
+        private static ShipMobilityType PrefabMobility(string modelImage)
+        {
+            switch (modelImage?.ToLowerInvariant())
+            {
+                case "hive":
+                case "outpost1":
+                case "turret_platform_1":
+                    return ShipMobilityType.Static;
+                case "starbase":
+                case "starbase_red":
+                    return ShipMobilityType.Anchored;
+                default:
+                    return ShipMobilityType.Mobile;
+            }
+        }
+
+        private const float StarbaseRotationSpeed = 10f;
 
         // Factions, NoRandomShips and SpecificShips become a node tree that the fleet factory
         // evaluates the same way: random common ships of the factions, suitable for the level,

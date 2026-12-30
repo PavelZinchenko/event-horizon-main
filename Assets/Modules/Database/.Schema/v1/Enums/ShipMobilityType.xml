@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data type="enum" name="ShipMobilityType">
+    <item name="Mobile" value="0">The engine moves and turns the ship</item>
+    <item name="Anchored" value="1">Position locked. The pilot turns the ship at RotationSpeed</item>
+    <item name="Spinning" value="2">Position locked. The ship spins at RotationSpeed whatever its pilot does</item>
+    <item name="Static" value="3">Position and rotation locked</item>
+</data>

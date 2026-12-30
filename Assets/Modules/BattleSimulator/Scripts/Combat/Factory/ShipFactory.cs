@@ -94,7 +94,9 @@ namespace Combat.Factory
             if (!_settings.NoDamageIndicator && !isDrone)
                 shipStats.DamageIndicator = new DamageIndicator(ship, _effectFactory, unitSide == UnitSide.Player ? 0.75f : 0.5f);
 
-            ship.Engine = CreateEngine(stats);
+            // Ship.Mobility: a drone or a clone flies its own engine but keeps the hull's locks.
+            ship.Engine = (isDrone ? null : CreateFixedEngine(stats.ShipModel.Mobility)) ?? CreateEngine(stats);
+            ApplyMobility(shipGameObject, stats.ShipModel.Mobility);
             ship.Controls = new CommonControls();
 
             CreateEngineEffect(ship, stats, isDrone ? "DroneTrail" : "ShipTrail");
@@ -233,8 +235,6 @@ namespace Combat.Factory
                 var controllerFactory = _controllerFactory.CreateKeyboardController();
                 var ship = CreateShip(spec, controllerFactory, position, rotation, null, UnitSide.Player, _settings.Shadows);
 
-                ship.Engine = new StarbaseEngine(10f);
-
                 if (spec.Stats.Autopilot)
                     _aiManager.Add(_controllerFactory.CreateAutopilotController().Create(ship));
 
@@ -243,15 +243,14 @@ namespace Combat.Factory
             else
             {
                 var controllerFactory = _controllerFactory.CreateStarbaseController(spec.CustomAi, true);
-                var ship = CreateShip(spec, controllerFactory, position, rotation, null, unitSide, _settings.Shadows);
-                ship.Engine = new StarbaseEngine(10f);
-                return ship;
+                return CreateShip(spec, controllerFactory, position, rotation, null, unitSide, _settings.Shadows);
             }
         }
 
         public Ship CreateTurret(IShipSpecification spec, Vector2 position, float rotation, UnitSide side)
         {
             var ship = CreateShip(spec, _controllerFactory.CreateStarbaseController(spec.CustomAi, true), position, rotation, null, side, false);
+            // An outpost or a turret never flies, whatever hull a mod gives it.
             ship.Engine = new NullEngine();
             return ship;
         }
@@ -332,6 +331,38 @@ namespace Combat.Factory
 
                 return new ShipEngine(engineStats, engineStatsWithoutEnergy);
             }
+        }
+
+        // Ship.Mobility: the engine of a hull that is not Mobile, else null. An Anchored hull without a turn speed
+        // cannot turn.
+        private static IEngine CreateFixedEngine(ShipMobility mobility)
+        {
+            switch (mobility.Type)
+            {
+                case ShipMobilityType.Anchored:
+                    if (mobility.TurnSpeed <= 0f) return new NullEngine();
+                    var engineStats = EngineStats.TurnOnly(mobility.TurnSpeed);
+                    return new ShipEngine(engineStats, engineStats);
+                case ShipMobilityType.Spinning:
+                    return new StarbaseEngine(mobility.TurnSpeed);
+                case ShipMobilityType.Static:
+                    return new NullEngine();
+                default:
+                    return null;
+            }
+        }
+
+        // Ship.Mobility locks the body. It replaces the constraints of the prefab, and a pooled object keeps no lock of
+        // an earlier ship.
+        private static void ApplyMobility(GameObjectHolder gameObjectHolder, ShipMobility mobility)
+        {
+            var rigidbody = gameObjectHolder.GetComponent<Rigidbody2D>();
+            if (rigidbody == null) return;
+
+            var constraints = RigidbodyConstraints2D.None;
+            if (mobility.FixedPosition) constraints |= RigidbodyConstraints2D.FreezePosition;
+            if (mobility.FixedRotation) constraints |= RigidbodyConstraints2D.FreezeRotation;
+            rigidbody.constraints = constraints;
         }
 
         public static IBody CreateBody(GameObjectHolder gameObjectHolder, IShipStats stats, Vector2 position, float rotation)

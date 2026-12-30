@@ -19,6 +19,7 @@ namespace GameDatabase.Serializable
 		public DeviceClass DeviceClass;
 		public AiDifficultyLevel DifficultyLevel;
 		public SizeClass SizeClass;
+		public ShipMobilityType Mobility;
 		public float Value = 1f;
 		public BehaviorNodeRequirementSerializable[] Requirements;
 	}

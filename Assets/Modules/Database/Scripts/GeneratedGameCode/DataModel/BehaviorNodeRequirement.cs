@@ -61,6 +61,8 @@ namespace GameDatabase.DataModel
 					return new BehaviorNodeRequirement_CanRechargeAllies(serializable, loader);
 				case BehaviorRequirementType.IsDrone:
 					return new BehaviorNodeRequirement_IsDrone(serializable, loader);
+				case BehaviorRequirementType.Mobility:
+					return new BehaviorNodeRequirement_Mobility(serializable, loader);
 				case BehaviorRequirementType.HasKineticResistance:
 					return new BehaviorNodeRequirement_HasKineticResistance(serializable, loader);
 				case BehaviorRequirementType.HasHighManeuverability:
@@ -108,6 +110,7 @@ namespace GameDatabase.DataModel
 	    T Create(BehaviorNodeRequirement_HasHarpoon content);
 	    T Create(BehaviorNodeRequirement_CanRechargeAllies content);
 	    T Create(BehaviorNodeRequirement_IsDrone content);
+	    T Create(BehaviorNodeRequirement_Mobility content);
 	    T Create(BehaviorNodeRequirement_HasKineticResistance content);
 	    T Create(BehaviorNodeRequirement_HasHighManeuverability content);
 	    T Create(BehaviorNodeRequirement_HasHighRammingDamage content);
@@ -487,6 +490,27 @@ namespace GameDatabase.DataModel
             return factory.Create(this);
         }
 
+
+
+    }
+    public partial class BehaviorNodeRequirement_Mobility : BehaviorNodeRequirement
+    {
+		partial void OnDataDeserialized(BehaviorNodeRequirementSerializable serializable, Database.Loader loader);
+
+  		public BehaviorNodeRequirement_Mobility(BehaviorNodeRequirementSerializable serializable, Database.Loader loader)
+            : base(serializable, loader)
+        {
+			Mobility = serializable.Mobility;
+
+            OnDataDeserialized(serializable, loader);
+        }
+
+        public override T Create<T>(IBehaviorNodeRequirementFactory<T> factory)
+        {
+            return factory.Create(this);
+        }
+
+		public ShipMobilityType Mobility { get; private set; }
 
 
     }

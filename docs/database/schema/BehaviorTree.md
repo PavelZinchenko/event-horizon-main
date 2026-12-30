@@ -78,6 +78,7 @@ The record also has the [common fields](index.md#common-fields).
 | `DeviceClass` | enum [DeviceClass](enums.md#deviceclass) | `HasDevice` | | | |
 | `DifficultyLevel` | enum `AiDifficultyLevel` | `AiLevel`, `MinAiLevel` | | `Easy` | See [AI level](#ai-level). |
 | `SizeClass` | enum [SizeClass](enums.md#sizeclass) | `SizeClass` | | | |
+| `Mobility` | enum [ShipMobilityType](enums.md#shipmobilitytype) | `Mobility` | | `Mobile` | |
 | `Value` | float | `HasHighManeuverability`, `HasKineticResistance` | | 1, 0… | Threshold. |
 | `Value` | float | `HasHighRammingDamage` | | 0… | Threshold. |
 | `Value` | float | `HasLongRangeWeapon` | `Range` | 0… | Minimum attack range. |
@@ -135,7 +136,8 @@ Requirements therefore describe the ship at its creation. A ship that later lose
 | `HasAnyWeapon`, `CanRepairAllies`, `CanRechargeAllies`, `HasHarpoon`, `HasChargeableWeapon`, `HasRemotelyControlledWeapon` | a weapon of this kind exists. Repair and recharge come from the ammunition effects; harpoon from `AiBulletBehavior`; chargeable and remote from the weapon class. | [line 91](../../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/BehaviorTree/RequirementChecker.cs#L91) |
 | `HasHighRecoilWeapon` | a weapon's recoil per ship weight is above 0.1 (hard-coded) | [line 67](../../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/BehaviorTree/RequirementChecker.cs#L67) |
 | `HasLongRangeWeapon` | the longest attack range is at least `Range` | [line 77](../../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/BehaviorTree/RequirementChecker.cs#L77) |
-| `HasEngine` | not a starbase, and engine power and turn rate above 0.1 | [line 83](../../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/BehaviorTree/RequirementChecker.cs#L83) |
+| `Mobility` | the hull's [`Mobility`](Ship.md#shipmobility) type equals `Mobility` | `Create(BehaviorNodeRequirement_Mobility)` |
+| `HasEngine` | the hull's `Mobility` is `Mobile`, and engine power and turn rate above 0.1 | [line 83](../../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/BehaviorTree/RequirementChecker.cs#L83) |
 | `IsDrone` | the ship is a drone | [line 94](../../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/BehaviorTree/RequirementChecker.cs#L94) |
 | `HasKineticResistance` | kinetic resistance ≥ `Value`. The default 1 needs full immunity. | [line 100](../../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/BehaviorTree/RequirementChecker.cs#L100) |
 | `HasHighRammingDamage` | ramming damage multiplier ≥ `Value`. The default 0 always passes. | [line 101](../../../Assets/Modules/BattleSimulator/Scripts/Combat/AI/BehaviorTree/RequirementChecker.cs#L101) |

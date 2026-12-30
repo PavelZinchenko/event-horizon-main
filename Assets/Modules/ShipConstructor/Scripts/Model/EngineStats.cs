@@ -35,5 +35,18 @@ namespace Constructor.Model
             Propulsion = MathEx.Min(shipSettings.MaxAcceleration, enginePower * _propulsionFactor / (shipWeight * shipCellCount));
             TurnRateInUnits = MathEx.Min(shipSettings.MaxAngularAcceleration, turnRate * _turnRateFactor / (shipWeight * sqrtWeight * shipCellCount));
         }
+
+        // ShipMobility Anchored: no thrust; the turn rate and the angular velocity both equal turnSpeed, in degrees.
+        public static EngineStats TurnOnly(float turnSpeed) => new EngineStats(turnSpeed / _unitsToDegrees, turnSpeed);
+
+        private EngineStats(float turnRateInUnits, float angularVelocityLimit)
+        {
+            Propulsion = 0f;
+            Velocity = 0f;
+            VelocityLimit = 0f;
+            TurnRateInUnits = turnRateInUnits;
+            AngularVelocityInUnits = turnRateInUnits;
+            AngularVelocityLimit = angularVelocityLimit;
+        }
     }
 }

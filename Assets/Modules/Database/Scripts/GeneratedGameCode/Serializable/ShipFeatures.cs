@@ -29,6 +29,7 @@ namespace GameDatabase.Serializable
 		public float DroneAttackBonus;
 		public float DroneDefenseBonus;
 		public bool Regeneration;
+		public bool TeleportImmunity;
 		public int[] BuiltinDevices;
 	}
 }

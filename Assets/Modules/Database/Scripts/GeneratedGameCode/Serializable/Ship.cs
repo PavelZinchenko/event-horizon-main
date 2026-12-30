@@ -27,6 +27,7 @@ namespace GameDatabase.Serializable
 		public float ModelScale;
 		public string EngineColor;
 		public EngineSerializable[] Engines;
+		public ShipMobilitySerializable Mobility;
 		public string Layout;
 		public BarrelSerializable[] Barrels;
 		public ShipFeaturesSerializable Features;

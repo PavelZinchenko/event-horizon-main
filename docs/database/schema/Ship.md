@@ -34,6 +34,7 @@ The record also has the [common fields](index.md#common-fields).
 | `ModelScale` | float | 0.1…500 | Hull size in combat world units. It also sets the explosion type, the wreck default, the satellite fit, and the star-map icon size. |
 | `EngineColor` | color | white | Color of the engine lights and trails. Combat also uses it for the shield bubble ([ShipFactory.cs:108](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/ShipFactory.cs#L108)). |
 | `Engines` | struct list [Engine](structures.md#engine) | | Engine nozzles. Each one gets a light and a trail. An empty list gives no engine effects. |
+| `Mobility` | struct [ShipMobility](#shipmobility) | `Mobile` | Whether the hull moves and turns. It locks the combat body and replaces the engine. |
 | `Layout` | [layout](../../database.md#layout) | | The cell grid. The cell count drives armor, weight, engine stats, price, experience, and threat. |
 | `Barrels` | struct list [Barrel](structures.md#barrel) | | Weapon mounts. The n-th barrel belongs to the n-th group of connected weapon cells (see [Barrels](#barrels)). |
 | `Features` | struct [ShipFeatures](#shipfeatures) | | Hull bonuses: resistances, multipliers, regeneration, built-in devices. |
@@ -62,6 +63,28 @@ One satellite slot. Schema: [SatelliteMountPoint.xml](../../../Assets/Modules/Da
 - The list index is the slot. The old combat scene uses only indices 0 (left) and 1 (right) and ignores the other fields.
 - Not read yet, except for the index: the fit rule and the new combat simulator will read the fields (satellite mount points, phases 2 and 7).
 - Migration 1.7 → 1.8 gives every hull except a starbase two slots: `Position` (−0.75, ±1.5), `Direction` 0, `RotationLimit` 127, `MinSizeClass` `Undefined`, and `MaxSizeClass` = the hull's `SizeClass` (`Frigate` for `Undefined` hulls). The position is close to the legacy slot. The arc covers about −10°…244°: the legacy forward edge stays, and the rear edge widens.
+
+### ShipMobility
+
+How the hull moves. Schema: [ShipMobility.xml](../../../Assets/Modules/Database/.Schema/v1/Objects/ShipMobility.xml). `Type` is the switch; enum [ShipMobilityType](enums.md#shipmobilitytype).
+
+| Type | Position | Rotation | Engine |
+| --- | --- | --- | --- |
+| `Mobile` | free | the engine | Built from the components. |
+| `Anchored` | locked | the pilot | Turns at `RotationSpeed`; no thrust; works without energy. `RotationSpeed` 0 cannot turn. |
+| `Spinning` | locked | constant spin | Spins at `RotationSpeed` whatever the pilot does. |
+| `Static` | locked | locked | None. |
+
+| Field | Type | Default / range | Meaning |
+| --- | --- | --- | --- |
+| `RotationSpeed` | float | `10`, 0…360 | `Anchored` and `Spinning` only. Degrees per second: the maximum turn speed and the turn acceleration of `Anchored`, the spin speed of `Spinning`. |
+
+- Both simulators read it: `ShipFactory.CreateShip` sets the `Rigidbody2D` constraints, so the constraints of a combat prefab do not count, and [CoreShipMapper](../../../Assets/Scripts/Combat/Integration/Core/CoreShipMapper.cs) sets the core `BodyFlags`.
+- A drone or a clone flies its own engine but keeps the hull's locks.
+- The AI reads it: `HasEngine` needs `Mobile`, the attack nodes turn an `Anchored` hull to aim, and the [`Mobility` requirement](BehaviorTree.md) selects subtrees.
+- Exploration outposts and turrets have no engine whatever their hull has. In the new combat core they and the hive are `Static`.
+- Built-in data: the two `Starbase` hulls are `Spinning` at 10; `hive`, `outpost1` and `turret1` are `Static`.
+- Migration 1.7 → 1.8 makes every `Starbase` hull `Spinning` at 10. For other hulls it keeps the lock of the combat prefab that `ModelImage` selects: `hive`, `outpost1` and `turret_platform_1` become `Static`, `starbase` and `starbase_red` become `Anchored`.
 
 ### ColliderShape
 
@@ -94,6 +117,7 @@ Hull bonuses. Schema: [ShipFeatures.xml](../../../Assets/Modules/Database/.Schem
 | `EnergyBonus` | float | −1…100 | Multiplies energy points and the recharge from components. The base recharge from `ShipSettings` is not multiplied. |
 | `DroneBuildSpeedBonus` | float | −1…100 | Multiplies the drone reconstruction speed. |
 | `DroneAttackBonus`, `DroneDefenseBonus` | float | −1…100 | Added to the drone damage and defense multipliers of the drone bays. |
+| `TeleportImmunity` | bool | | Black holes and teleporting bullets do not move the ship. |
 | `Regeneration` | bool | | The hull is bionic (organic). It repairs 1 % of its armor per second. Components with `NotForOrganicShips` do not fit, `NotForMechanicShips` components fit only here, and repair bots do not fit. Hives on infected planets use only bionic builds. |
 | `BuiltinDevices` | ref list [Device](Device.md) | | Devices that every ship of this hull has without a component. A `Manual` device gets key slot 5, other devices are automatic ([ShipBuilder.cs:85](../../../Assets/Modules/ShipConstructor/Scripts/Builder/ShipBuilder.cs#L85)). A component with the same `DeviceClass` does not fit the ship. |
 
@@ -129,10 +153,10 @@ Destruction overrides. Schema: [ShipVisualEffects.xml](../../../Assets/Modules/D
 | Market price | A rarity other than `Normal` doubles the price. | [MarketShipItem.cs:26](../../../Assets/Scripts/Domain/Economy/ItemType/MarketShipItem.cs#L26) |
 | Scrapping | `Common` type, not `Unique`. | [ScrapPanelViewModel.cs:129](../../../Assets/Scripts/Legacy/GUI/ViewModel/CargoHold/ScrapPanelViewModel.cs#L129) |
 | Exploration wrecks and encounters | `Common` type with `Normal` or `Rare` rarity. Small = Frigate or Destroyer, big = Cruiser or Battleship. | [ExplorationData.cs:229](../../../Assets/Scripts/Domain/Exploration/ExplorationData.cs#L229), [line 282](../../../Assets/Scripts/Domain/Exploration/ExplorationData.cs#L282) |
-| Teleport effects | `Starbase` and `Special` hulls cannot be teleported. | [TeleportAction.cs:64](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Collision/Behaviour/Action/TeleportAction.cs#L64) |
+| Teleport effects | None: `Features.TeleportImmunity` protects a hull. The built-in hulls that never move set it: the two starbases, `hive`, `outpost1` and `turret1`. Migration 1.7 → 1.8 sets it for every `Starbase` and `Special` hull, which were immune by type before. | [TeleportAction.cs:63](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Collision/Behaviour/Action/TeleportAction.cs#L63) |
 | Boss loot | A `Flagship` drops extra components of the ship's faction. Class 2 or more also drops a star. | [LootGenerator.cs:51](../../../Assets/Scripts/Domain/Economy/LootGenerator.cs#L51) |
 | Star-map fleets | The `Flagship` leads the fleet icon. `Starbase` ships are not drawn. | [OrbitalObjects.cs:190](../../../Assets/Scripts/Legacy/Map/System/OrbitalObjects.cs#L190), [FleetObjects.cs:24](../../../Assets/Scripts/Legacy/Map/System/FleetObjects.cs#L24) |
-| Starbase | Cannot carry satellites. The ship editor hides some stats. Combat uses a slow starbase engine. | [ShipExtensions.cs:18](../../../Assets/Modules/ShipConstructor/Scripts/Extensions/ShipExtensions.cs#L18), [ShipFactory.cs:232](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/ShipFactory.cs#L232) |
+| Starbase | Cannot carry satellites. The ship editor hides some stats. Its combat engine comes from [`Mobility`](#shipmobility). | [ShipExtensions.cs:18](../../../Assets/Modules/ShipConstructor/Scripts/Extensions/ShipExtensions.cs#L18), [ShipFactory.cs:232](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/ShipFactory.cs#L232) |
 
 `SizeClass` has these consumers:
 

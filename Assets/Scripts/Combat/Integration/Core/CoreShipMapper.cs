@@ -100,9 +100,9 @@ namespace Combat.Integration.Core
 
         public CoreShipMapping Map(IShipSpecification specification, bool isDrone) => Map(specification, isDrone, null, false);
 
-        // Main's exploration ships whose legacy prefab fixes the position and the rotation (exploration plan, E15):
-        // turret_platform_1, outpost1 and hive. A turret (outpost and its turrets, legacy ShipFactory.CreateTurret) also
-        // runs the starbase tree with a NullEngine; the hive (CreateEnemyShip) keeps its engine and the enemy tree.
+        // Main's exploration ships that never move: the outpost, its turrets and the hive (exploration plan, E15). They are
+        // Static whatever Ship.Mobility their hull has, so a mod can use any hull here. A turret (outpost and its turrets,
+        // legacy ShipFactory.CreateTurret) also runs the starbase tree; the hive (CreateEnemyShip) runs the enemy tree.
         public CoreShipMapping MapStationary(IShipSpecification specification, bool isTurret) =>
             Map(specification, false, null, false, isStationary: true, isTurret: isTurret);
 
@@ -259,19 +259,18 @@ namespace Combat.Integration.Core
                 AddDroneBays(specification, devices, infos, views, aiDroneBays);
 
             var engine = new EngineStats(stats.EnginePower, stats.TurnRate, stats.Weight, stats.Layout.CellCount, _database.ShipSettings);
-            // Legacy ShipFactory.CreateStarbase and the starbase prefabs (exploration plan, E15): a starbase keeps its
-            // position and spins at 10 deg/s whatever its pilot does. Its clone keeps the position (the same prefab) and
-            // flies its own engine (CreateClone).
-            var isStarbase = isTurret || stats.ShipModel.ShipType == ShipType.Starbase;
-            var starbaseEngine = isTurret ? NullEngine : isStarbase && !isDrone ? EngineDefinition.Starbase(StarbaseSpin) : null;
+            // Ship.Mobility (legacy ShipFactory.CreateFixedEngine and ApplyMobility) locks the body and replaces the engine. A
+            // drone or a clone flies its own engine but keeps the hull's locks.
+            var mobility = stats.ShipModel.Mobility;
+            var fixedEngine = isStationary ? NullEngine : isDrone ? null : FixedEngine(mobility);
             var definition = new ShipDefinition(
                 _hullBuilder.Build(stats.ShipModel),
                 Positive(stats.Weight),
-                starbaseEngine ?? ToEngine(engine),
+                fixedEngine ?? ToEngine(engine),
                 Positive(stats.ArmorPoints),
                 new ResourceDefinition(NonNegative(stats.ShieldPoints), stats.ShieldRechargeRate, NonNegative(stats.ShieldRechargeCooldown)),
                 new ResourceDefinition(NonNegative(stats.EnergyPoints), stats.EnergyRechargeRate, NonNegative(stats.EnergyRechargeCooldown)),
-                starbaseEngine ?? ToEngine(new EngineStats(stats.EnginePowerWihoutEnergy, stats.TurnRateWihoutEnergy, stats.Weight, stats.Layout.CellCount, _database.ShipSettings)),
+                fixedEngine ?? ToEngine(new EngineStats(stats.EnginePowerWihoutEnergy, stats.TurnRateWihoutEnergy, stats.Weight, stats.Layout.CellCount, _database.ShipSettings)),
                 rammingDamageMultiplier: NonNegative(stats.RammingDamageMultiplier) * attack,
                 barrels: barrels,
                 satellites: satellites,
@@ -285,21 +284,21 @@ namespace Combat.Integration.Core
                     Positive(stats.ArmorMultiplier.Value)),
                 // Legacy Body.WorldScale: the target size in the area falloff (phase 5, step 3).
                 scale: NonNegative(modelScale),
-                teleportImmune: stats.ShipModel.ShipType == ShipType.Starbase || stats.ShipModel.ShipType == ShipType.Special,
+                teleportImmune: stats.ShipModel.Features.TeleportImmunity,
                 targetPriority: targetPriority,
                 chanceToAvoidMissile: chanceToAvoidMissile,
                 // Legacy ShipStats: armor repairs only with a positive rate (phase 5, step 13). Clones take the
                 // decorator's rate (x 0.9).
                 armorRepairRate: NonNegative(stats.ArmorRepairRate),
                 armorRepairDelay: NonNegative(stats.ArmorRepairCooldown),
-                bodyFlags: isStationary ? BodyFlags.FixedPosition | BodyFlags.FixedRotation
-                    : isStarbase ? BodyFlags.FixedPosition : BodyFlags.None);
+                bodyFlags: (isStationary || mobility.FixedPosition ? BodyFlags.FixedPosition : BodyFlags.None) |
+                    (isStationary || mobility.FixedRotation ? BodyFlags.FixedRotation : BodyFlags.None));
 
             // AI side table (phase 4, steps 6 and 7b): the legacy RequirementChecker facts and the target facts, without
             // inert devices (D6). Legacy Ship gives a drone Low priority; the jammer sets High (step 9a).
             var ai = new AiShipProfile(aiWeapons, aiDevices, aiDroneBays,
                 isDrone: isDrone,
-                isStarbase: isStarbase,
+                isStarbase: isTurret || stats.ShipModel.ShipType == ShipType.Starbase,
                 sizeClass: stats.ShipModel.SizeClass,
                 enginePower: stats.EnginePower,
                 turnRate: stats.TurnRate,
@@ -307,7 +306,8 @@ namespace Combat.Integration.Core
                 kineticResistance: stats.KineticResistancePercentage,
                 rammingDamageMultiplier: stats.RammingDamageMultiplier * attack,
                 modelScale: modelScale,
-                chanceToAvoidDrone: chanceToAvoidDrone);
+                chanceToAvoidDrone: chanceToAvoidDrone,
+                mobility: isStationary ? ShipMobilityType.Static : mobility.Type);
 
             // Legacy DroneBay and ControllerFactory.CreateDroneController and CreateCloneController (T6).
             var aiTree = isClone
@@ -789,6 +789,23 @@ namespace Combat.Integration.Core
                 NonNegative(engine.AngularVelocity * DegreesToRadians),
                 NonNegative(engine.VelocityLimit));
 
+        // Legacy ShipFactory.CreateFixedEngine: the engine of a hull that is not Mobile, else null. An Anchored hull without
+        // a turn speed cannot turn.
+        private static EngineDefinition FixedEngine(ShipMobility mobility)
+        {
+            switch (mobility.Type)
+            {
+                case ShipMobilityType.Anchored:
+                    return mobility.TurnSpeed > 0f ? ToEngine(EngineStats.TurnOnly(mobility.TurnSpeed)) : NullEngine;
+                case ShipMobilityType.Spinning:
+                    return EngineDefinition.Starbase(mobility.TurnSpeed * DegreesToRadians);
+                case ShipMobilityType.Static:
+                    return NullEngine;
+                default:
+                    return null;
+            }
+        }
+
         private static float Positive(float value) => value > MinValue ? value : MinValue;
         private static float NonNegative(float value) => value > 0f ? value : 0f;
         private static float Fraction(float value) => value > 0f ? value < 1f ? value : 1f : 0f;
@@ -813,8 +830,6 @@ namespace Combat.Integration.Core
         // The hit flash of a detonator explosion: the generic size 1 (D11), not the 20-unit area.
         private const float ExplosionFlashSize = 1f;
         private const float DegreesToRadians = (float)(System.Math.PI / 180.0);
-        // Legacy ShipFactory.CreateStarbase: new StarbaseEngine(10f), in rigidbody degrees per second.
-        private const float StarbaseSpin = 10f * DegreesToRadians;
 
         // Legacy NullEngine: no thrust and no turn.
         private static readonly EngineDefinition NullEngine = new EngineDefinition(0f, 0f, 0f, 0f);

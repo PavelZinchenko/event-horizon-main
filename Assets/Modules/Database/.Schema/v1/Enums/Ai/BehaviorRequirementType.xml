@@ -22,6 +22,7 @@
     <item name="CanRechargeAllies" value="20" />
 
     <item name="IsDrone" value="50" />
+    <item name="Mobility" value="51">Condition met if the ship's Mobility type equals to this value</item>
 
     <item name="HasKineticResistance" value="100" />
     <item name="HasHighManeuverability" value="101">Condition met when forward acceleration > Value</item>
