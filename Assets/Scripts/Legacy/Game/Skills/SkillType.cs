@@ -208,7 +208,7 @@ namespace GameModel.Skills
 			case SkillType.RequierementBeatAllEnemies:
 			    return localization.GetString("$BeatAllEnemiesRequirement");
 			case SkillType.ExceedTheLimits:
-			    return localization.GetString("$ExceedTheLimitsDesc");
+			    return localization.GetString("$ExceedTheLimitsDesc", settings.MaxPlayerShipsLevel);
             }
 
             return string.Empty;

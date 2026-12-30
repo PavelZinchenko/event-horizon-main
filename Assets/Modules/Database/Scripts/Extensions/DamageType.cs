@@ -11,9 +11,9 @@ namespace GameDatabase.Extensions
 			case DamageType.Impact:
 				return "$ImpactDamage";
 			case DamageType.Energy:
-				return "$EnergyDamage";
+				return "$DamageTypeEnergy";
 			case DamageType.Heat:
-				return "$HeatDamage";
+				return "$DamageTypeHeat";
 			default:
 				return "-";
 			}
