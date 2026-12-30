@@ -101,6 +101,15 @@ namespace Constructor.Component
             return impulse;
         }
 
+        private static float GetLifetime(Ammunition ammunition)
+        {
+            if (ammunition.Body.Lifetime > 0)
+                return ammunition.Body.Lifetime;
+            if (ammunition.Body.Velocity > 0 && ammunition.Body.Range > 0)
+                return ammunition.Body.Range / ammunition.Body.Velocity;
+            return 0f;
+        }
+
         private static bool IsDotWeapon(in WeaponStats weapon, in Ammunition ammunition)
         {
             if (ammunition.ImpactType != BulletImpactType.DamageOverTime) return false;
@@ -108,7 +117,7 @@ namespace Constructor.Component
             switch (weapon.WeaponClass)
             {
                 case WeaponClass.Common:
-                    return ammunition.Body.Lifetime >= 1f / weapon.FireRate;
+                    return weapon.FireRate > 0 && GetLifetime(ammunition) >= 1f / weapon.FireRate;
             }
 
             return true;
@@ -238,12 +247,23 @@ namespace Constructor.Component
 
         private DamageInfo GetSpawnDPS(Ammunition ammunition, float fireRate, in ImpulseScale scale, float powerMultiplier = 1.0f, int nestingLevel = 0)
         {
-            var damage = new DamageInfo();
+            if (nestingLevel >= 100) return new DamageInfo();
 
-            if (nestingLevel >= 100) return damage;
+            var always = new DamageInfo();
+            var destroyed = new DamageInfo();
+            var detonated = new DamageInfo();
+            var expired = new DamageInfo();
+            var disarmed = new DamageInfo();
+            var detonateOnExpire = false;
 
             foreach (var item in ammunition.Triggers)
             {
+                if (item.EffectType == BulletEffectType.Detonate && item.Condition == BulletTriggerCondition.Expired)
+                {
+                    detonateOnExpire = true;
+                    continue;
+                }
+
                 if (item.EffectType != BulletEffectType.SpawnBullet) continue;
                 var trigger = item.Create(this);
 
@@ -253,11 +273,55 @@ namespace Constructor.Component
                 var quantity = trigger.Quantity > 0 ? trigger.Quantity : 1;
                 var spawnRate = GetSpawnRate(ammunition, trigger, fireRate);
 
-                if (trigger.Ammunition != null)
-                    damage += GetDPS(trigger.Ammunition, bulletPower /** quantity*/, scale.Spawn(trigger.Size), spawnRate, nestingLevel + 1) * powerMultiplier;
+                if (trigger.Ammunition == null) continue;
+
+                var spawnDamage = GetDPS(trigger.Ammunition, spawnRate, scale.Spawn(trigger.Size), bulletPower /** quantity*/, nestingLevel + 1) * powerMultiplier;
+
+                switch (trigger.Condition)
+                {
+                    case BulletTriggerCondition.Destroyed:
+                        destroyed += spawnDamage;
+                        break;
+                    case BulletTriggerCondition.Detonated:
+                        detonated += spawnDamage;
+                        break;
+                    case BulletTriggerCondition.Hit:
+                        if (ammunition.ImpactType == BulletImpactType.HitFirstTarget)
+                            detonated += spawnDamage;
+                        else
+                            always += spawnDamage;
+                        break;
+                    case BulletTriggerCondition.Expired:
+                        expired += spawnDamage;
+                        break;
+                    case BulletTriggerCondition.Disarmed:
+                        disarmed += spawnDamage;
+                        break;
+                    default:
+                        always += spawnDamage;
+                        break;
+                }
             }
 
-            return damage;
+            var detonatedOutcome = destroyed + detonated;
+            var expiredOutcome = detonateOnExpire ? destroyed + expired + detonated : destroyed + expired;
+            return always + MaxOutcome(detonatedOutcome, MaxOutcome(expiredOutcome, disarmed));
+        }
+
+        private static DamageInfo MaxOutcome(in DamageInfo first, in DamageInfo second)
+        {
+            if (second.Total > first.Total) return second;
+            if (first.Total > second.Total) return first;
+
+            var firstEnergy = first.EnergyDrain >= 0 ? first.EnergyDrain : -first.EnergyDrain;
+            var secondEnergy = second.EnergyDrain >= 0 ? second.EnergyDrain : -second.EnergyDrain;
+            if (secondEnergy > firstEnergy) return second;
+            if (firstEnergy > secondEnergy) return first;
+
+            if (first.Effects == WeaponSpecialEffect.None && second.Effects != WeaponSpecialEffect.None)
+                return second;
+
+            return first;
         }
 
         private static float GetSpawnRate(Ammunition ammunition, BulletTrigger_SpawnBullet trigger, float fireRate)
@@ -410,7 +474,7 @@ namespace Constructor.Component
                     damage += impactDamage * fireRate;
                     break;
                 case BulletImpactType.DamageOverTime:
-                    damage += impactDamage * fireRate * ammunition.Body.Lifetime;
+                    damage += impactDamage * fireRate * GetLifetime(ammunition);
                     break;
             }
 
