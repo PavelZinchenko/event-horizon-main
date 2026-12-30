@@ -241,8 +241,9 @@ public static class CoreShipBuildCheck
         foreach (var device in mapping.Devices)
         {
             if (!device.IsInert) continue;
-            reasons.TryGetValue(device.InertReason, out var count);
-            reasons[device.InertReason] = count + 1;
+            var reason = $"{device.InertReason.Text} ({device.InertReason.Kind})";
+            reasons.TryGetValue(reason, out var count);
+            reasons[reason] = count + 1;
         }
     }
 }

@@ -23,6 +23,11 @@ namespace Constructor.Model
         float ShieldRechargeRate { get; }
         float ArmorRepairRate { get; }
 
+        // Rates while the recharge cooldown runs, instead of EnergyRechargeRate and ShieldRechargeRate. Never negative
+        // and never above the normal rate.
+        float EnergyRechargeRateOnCooldown { get; }
+        float ShieldRechargeRateOnCooldown { get; }
+
         IShipLayout Layout { get; }
         float Weight { get; }
         float EnginePower { get; }
@@ -115,6 +120,33 @@ namespace Constructor.Model
             EquipmentStats.EnergyRecharge * BaseStats.EnergyMultiplier.Value * Bonuses.EnergyMultiplier.Value;
 
         public float ShieldRechargeRate => (EquipmentStats.ShieldRechargeRate + ShipSettings.BaseShieldRechargeRate) * Bonuses.ShieldPointsMultiplier.Value * BaseStats.ShieldMultiplier.Value * Bonuses.ShieldRechargeMultiplier.Value;
+
+        public float EnergyRechargeRateOnCooldown
+        {
+            get
+            {
+                var multiplier = BaseStats.EnergyMultiplier.Value * Bonuses.EnergyMultiplier.Value;
+                var gross = ShipSettings.BaseEnergyRechargeRate + EquipmentStats.EnergyRecharge * multiplier;
+                return RateOnCooldown(EquipmentStats.EnergyRechargeOnCooldown * multiplier, gross, EnergyRechargeRate);
+            }
+        }
+
+        public float ShieldRechargeRateOnCooldown
+        {
+            get
+            {
+                var multiplier = Bonuses.ShieldPointsMultiplier.Value * BaseStats.ShieldMultiplier.Value * Bonuses.ShieldRechargeMultiplier.Value;
+                var gross = (EquipmentStats.ShieldRecharge + ShipSettings.BaseShieldRechargeRate) * multiplier;
+                return RateOnCooldown(EquipmentStats.ShieldRechargeOnCooldown * multiplier, gross, ShieldRechargeRate);
+            }
+        }
+
+        // The cooldown share of the gross rate, reduced by consumption in the same proportion as the net rate.
+        private static float RateOnCooldown(float onCooldown, float gross, float net)
+        {
+            if (!(onCooldown > 0) || !(gross > 0) || !(net > 0)) return 0;
+            return Utilites.MathEx.Min(onCooldown * net / gross, net);
+        }
 
         public float ArmorRepairRate
         {

@@ -31,16 +31,6 @@ The private file storage avoids this: it stores the mod ID in the header and use
 
 **Fix.** Write to `savegame.<gameData.ModId>` when `ModId` is not empty, and store the mod ID in the header (format 4), as `LocalStorage` does. Reset `_currentGameId` when the mod changes.
 
-### S3. A missing sound clip throws in `SoundPlayer.Update`
-
-**Severity:** Low. **Status:** Confirmed (latent).
-
-**Where.** [SoundPlayer.cs:128](../../Assets/Modules/Services/Scripts/Audio/SoundPlayer.cs#L128).
-
-**Failure.** `Play(AudioClipId)` queues the clip that `IResourceLocator` returns. When the name does not exist (for example a typo in a mod), the clip is `null`. A `null` clip with `soundId == 0` is not treated as a stop request, so `data.AudioClip.loadState` throws `NullReferenceException`. The exception ends this frame's `Update`; the remaining queue waits one frame. The error repeats each time the sound plays.
-
-**Fix.** In `Play`, return when the resolved clip is `null`. In `Update`, skip `null` clips.
-
 ### S4. Open-source builds have no music until the bundle is built
 
 **Severity:** Medium. **Status:** Confirmed.
@@ -73,16 +63,6 @@ The private file storage avoids this: it stores the mod ID in the header and use
 **Failure.** The star-system view never removes the defeated guardian's ships by this path; today it is rebuilt when the star map scene reloads after combat, so the bug is hidden. A graphics quality change does not switch the background material until the scene reloads.
 
 **Fix.** Broadcast the events from the code that changes the state, or remove the listeners.
-
-### S7. Changing the sound volume loses looping sound IDs
-
-**Severity:** Low. **Status:** Confirmed.
-
-**Where.** The `Volume` setter rebuilds `_audioSources` with `id = 0` for every source ([SoundPlayer.cs:41](../../Assets/Modules/Services/Scripts/Audio/SoundPlayer.cs#L41)).
-
-**Failure.** A looping sound that plays during the change (for example the star-map engine sound of `PlayerShipObject`) keeps playing, but `Stop(id)` no longer finds its source. The sound loops until the source is reused.
-
-**Fix.** Set the volume on the existing entries; build the list once in `Initialize`.
 
 ### S8. Dead settings
 

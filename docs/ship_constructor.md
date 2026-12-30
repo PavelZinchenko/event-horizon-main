@@ -411,6 +411,7 @@ Satellite components count in the ship totals: their armor, energy, engines, and
 | `ArmorPoints` | `(BaseArmorPoints + ArmorPointsPerCell × CellCount + ΣArmor) × ArmorMultiplier`; 0 when the sum before the multiplier is below 1 |
 | `EnergyPoints` | `(BaseEnergyPoints + ΣEnergy) × B.Energy × Bo.Energy` |
 | `EnergyRechargeRate` | `BaseEnergyRechargeRate − ΣConsumption + ΣRecharge × B.Energy × Bo.Energy` |
+| `EnergyRechargeRateOnCooldown`, `ShieldRechargeRateOnCooldown` | Rate during the recharge delay; see [Recharge during the delay](database/schema/ComponentStats.md#recharge-during-the-delay) |
 | `ShieldPoints` | `ΣShield × B.Shield × Bo.ShieldPoints` |
 | `ShieldRechargeRate` | `(ΣShieldRecharge + BaseShieldRechargeRate) × Bo.ShieldPoints × B.Shield × Bo.ShieldRecharge` |
 | `ArmorRepairRate` | `ΣRepair × Bo.ArmorPoints × B.Armor + max(0, ArmorPoints × regen)`; `regen` = `B.RegenerationRate`, + 0.01 for a regenerating hull |

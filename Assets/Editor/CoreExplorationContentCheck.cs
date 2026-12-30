@@ -62,8 +62,9 @@ public static class CoreExplorationContentCheck
                     var mapping = setup.Content.Map(spawner.Role, spawner.ContentKey, spawner.Ordinal);
                     foreach (var device in mapping.Devices.Where(device => device.IsInert))
                     {
-                        reasons.TryGetValue(device.InertReason, out var inert);
-                        reasons[device.InertReason] = inert + 1;
+                        var reason = $"{device.InertReason.Text} ({device.InertReason.Kind})";
+                        reasons.TryGetValue(reason, out var inert);
+                        reasons[reason] = inert + 1;
                     }
                 }
                 catch (Exception e)

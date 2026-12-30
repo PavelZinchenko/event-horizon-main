@@ -28,9 +28,11 @@ namespace DatabaseMigration.v1.Serializable
 		public float EnergyPoints;
 		public float EnergyRechargeRate;
 		public float EnergyRechargeCooldownModifier;
+		public float EnergyRechargeShareOnCooldown;
 		public float ShieldPoints;
 		public float ShieldRechargeRate;
 		public float ShieldRechargeCooldownModifier;
+		public float ShieldRechargeShareOnCooldown;
 		public float Weight;
 		public float RammingDamage;
 		public float EnergyAbsorption;

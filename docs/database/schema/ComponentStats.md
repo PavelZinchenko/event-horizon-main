@@ -18,7 +18,7 @@ Back to the [schema index](index.md).
 
 ## Fields
 
-The record also has the [common fields](index.md#common-fields). All numbers are `float` unless noted. For `PerOneCell` records, every value is multiplied by the component's cell count before use, the bonus fields included.
+The record also has the [common fields](index.md#common-fields). All numbers are `float` unless noted. For `PerOneCell` records, every value is multiplied by the component's cell count before use, the bonus fields included. The two `…ShareOnCooldown` fields are not: they apply to the component's own rate, which already is.
 
 | Field | Type | Default / range | Meaning |
 | --- | --- | --- | --- |
@@ -29,9 +29,11 @@ The record also has the [common fields](index.md#common-fields). All numbers are
 | `EnergyPoints` | float | ±1000000 | Added to the energy capacity. |
 | `EnergyRechargeRate` | float | ±1000000 | A positive value is recharge per second, multiplied by the energy multipliers. A negative value is a constant consumption, not multiplied ([line 71](../../../Assets/Modules/ShipConstructor/Scripts/Model/ShipEquipmentStats.cs#L71)). See [Engines and energy](#engines-and-energy). |
 | `EnergyRechargeCooldownModifier` | float | −5…5 | Added to the energy recharge delay multiplier, like `ArmorRepairCooldownModifier`. |
+| `EnergyRechargeShareOnCooldown` | float | 0…1 | Share of this component's positive `EnergyRechargeRate` that keeps working during the energy recharge delay. See [Recharge during the delay](#recharge-during-the-delay). |
 | `ShieldPoints` | float | ±1000000 | Added to the shield capacity. A ship with shield points gets a shield bubble in combat. |
 | `ShieldRechargeRate` | float | ±1000000 | Shield recharge per second. |
 | `ShieldRechargeCooldownModifier` | float | −5…5 | Added to the shield recharge delay multiplier. |
+| `ShieldRechargeShareOnCooldown` | float | 0…1 | Share of this component's positive `ShieldRechargeRate` that keeps working during the shield recharge delay. |
 | `Weight` | float | ±1000000 | A positive value is equipment weight, multiplied by the hull's `EquipmentWeightBonus`. A negative value is a weight reduction, added after that multiplier ([line 80](../../../Assets/Modules/ShipConstructor/Scripts/Model/ShipEquipmentStats.cs#L80)). |
 | `RammingDamage` | float | ±1000000 | Ramming value `R`. The ship's ram multiplier is `1 + R / (R + armor)`. See [Ramming and absorption](#ramming-and-absorption). |
 | `EnergyAbsorption` | float | ±1000000 | Absorption value `A`, multiplied by the armor bonus. The ship gains `A / (armor + A)` of the energy damage it takes as energy. It does not reduce the damage. |
@@ -64,6 +66,15 @@ The ship builder adds the stats of every installed component, satellite componen
 2. A record with `EnginePower` > 0 and a negative `EnergyRechargeRate` adds the consumption to the engine energy consumption. The `Accelerator` device multiplies its energy cost by this value ([Device: Device classes](Device.md#device-classes)). The per-cell multiplier is missing here ([DB15.2](../../issues/database.md#db15-smaller-defects)).
 
 When the ship's energy runs out, combat switches to the engine without energy ([ShipFactory.cs:306](../../../Assets/Modules/BattleSimulator/Scripts/Combat/Factory/ShipFactory.cs#L306)).
+
+### Recharge during the delay
+
+Without a share, energy and shield do not recharge during their delay. With shares, the ship recharges at a reduced rate instead ([ShipStatsCalculator.cs](../../../Assets/Modules/ShipConstructor/Scripts/Model/ShipStatsCalculator.cs), `RateOnCooldown`):
+
+1. Each component adds its own positive rate × its share, after its upgrades and modifications ([ShipEquipmentStats.cs](../../../Assets/Modules/ShipConstructor/Scripts/Model/ShipEquipmentStats.cs), `AddStats`). Shares do not add up: reactors of 100 at 0.5 and 1000 at 0.1 give 150, not 0.6 × 1100.
+2. `C` is that sum, `G` the gross rate (the base rate plus all positive component rates), `N` the net rate. All three use the same multipliers.
+3. The rate during the delay is `min(C × N / G, N)`, and 0 when `N` or `G` is 0 or less. Consumption (negative rates, passive device and drone bay energy) therefore reduces it in the same proportion as the normal rate, and it never exceeds the normal rate.
+4. Combat uses it in both runtimes: legacy `Energy` and core `ResourceDefinition.RechargeRateOnDelay`. A ship whose net rate is 0 or less never starts a delay, so it never uses this rate.
 
 ### Ramming and absorption
 

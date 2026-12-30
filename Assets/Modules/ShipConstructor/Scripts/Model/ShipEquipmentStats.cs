@@ -14,10 +14,15 @@ namespace Constructor.Model
         public float EnergyRecharge;
         public float EnergyConsumption;
         public StatMultiplier EnergyRechargeCooldownMultiplier;
+        public float EnergyRechargeShareOnCooldown;
+        public float EnergyRechargeOnCooldown;
 
         public float ShieldPoints;
         public float ShieldRechargeRate;
         public StatMultiplier ShieldRechargeCooldownMultiplier;
+        public float ShieldRechargeShareOnCooldown;
+        public float ShieldRecharge;
+        public float ShieldRechargeOnCooldown;
 
         public float ArmorRepairBaseCooldown;
         public float HullRepairBaseCooldown;
@@ -67,6 +72,7 @@ namespace Constructor.Model
 
             stats.EnergyPoints = component.EnergyPoints * multiplier;
             stats.EnergyRechargeCooldownMultiplier = new StatMultiplier(component.EnergyRechargeCooldownModifier * multiplier);
+            stats.EnergyRechargeShareOnCooldown = component.EnergyRechargeShareOnCooldown;
 
             if (component.EnergyRechargeRate > 0)
                 stats.EnergyRecharge = component.EnergyRechargeRate * multiplier;
@@ -76,6 +82,7 @@ namespace Constructor.Model
             stats.ShieldPoints = component.ShieldPoints * multiplier;
             stats.ShieldRechargeRate = component.ShieldRechargeRate * multiplier;
             stats.ShieldRechargeCooldownMultiplier = new StatMultiplier(component.ShieldRechargeCooldownModifier * multiplier);
+            stats.ShieldRechargeShareOnCooldown = component.ShieldRechargeShareOnCooldown;
 
             if (component.Weight > 0)
                 stats.Weight = multiplier * component.Weight;
@@ -122,6 +129,8 @@ namespace Constructor.Model
             Weight += other.Weight;
         }
 
+        // Other holds the stats of one component, after its upgrades and modifications. The shares are weighted by that
+        // component's own rate here; the sum keeps no share. ShieldRecharge sums only the positive shield rates.
         public void AddStats(in ShipEquipmentStats other)
         {
             ArmorPoints += other.ArmorPoints;
@@ -132,10 +141,14 @@ namespace Constructor.Model
             EnergyRecharge += other.EnergyRecharge;
             EnergyConsumption += other.EnergyConsumption;
             EnergyRechargeCooldownMultiplier += other.EnergyRechargeCooldownMultiplier;
+            EnergyRechargeOnCooldown += other.EnergyRecharge * other.EnergyRechargeShareOnCooldown;
 
             ShieldPoints += other.ShieldPoints;
             ShieldRechargeRate += other.ShieldRechargeRate;
             ShieldRechargeCooldownMultiplier += other.ShieldRechargeCooldownMultiplier;
+            var shieldRecharge = Utilites.MathEx.Max(other.ShieldRechargeRate, 0f);
+            ShieldRecharge += shieldRecharge;
+            ShieldRechargeOnCooldown += shieldRecharge * other.ShieldRechargeShareOnCooldown;
 
             Weight += other.Weight;
             WeightReduction += other.WeightReduction;

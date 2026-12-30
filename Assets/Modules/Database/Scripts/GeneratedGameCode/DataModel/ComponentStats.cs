@@ -34,9 +34,11 @@ namespace GameDatabase.DataModel
 			EnergyPoints = Utilites.MathEx.Clamp(serializable.EnergyPoints, -1000000f, 1000000f);
 			EnergyRechargeRate = Utilites.MathEx.Clamp(serializable.EnergyRechargeRate, -1000000f, 1000000f);
 			EnergyRechargeCooldownModifier = Utilites.MathEx.Clamp(serializable.EnergyRechargeCooldownModifier, -5f, 5f);
+			EnergyRechargeShareOnCooldown = Utilites.MathEx.Clamp(serializable.EnergyRechargeShareOnCooldown, 0f, 1f);
 			ShieldPoints = Utilites.MathEx.Clamp(serializable.ShieldPoints, -1000000f, 1000000f);
 			ShieldRechargeRate = Utilites.MathEx.Clamp(serializable.ShieldRechargeRate, -1000000f, 1000000f);
 			ShieldRechargeCooldownModifier = Utilites.MathEx.Clamp(serializable.ShieldRechargeCooldownModifier, -5f, 5f);
+			ShieldRechargeShareOnCooldown = Utilites.MathEx.Clamp(serializable.ShieldRechargeShareOnCooldown, 0f, 1f);
 			Weight = Utilites.MathEx.Clamp(serializable.Weight, -1000000f, 1000000f);
 			RammingDamage = Utilites.MathEx.Clamp(serializable.RammingDamage, -1000000f, 1000000f);
 			EnergyAbsorption = Utilites.MathEx.Clamp(serializable.EnergyAbsorption, -1000000f, 1000000f);
@@ -71,9 +73,11 @@ namespace GameDatabase.DataModel
 		public float EnergyPoints { get; private set; }
 		public float EnergyRechargeRate { get; private set; }
 		public float EnergyRechargeCooldownModifier { get; private set; }
+		public float EnergyRechargeShareOnCooldown { get; private set; }
 		public float ShieldPoints { get; private set; }
 		public float ShieldRechargeRate { get; private set; }
 		public float ShieldRechargeCooldownModifier { get; private set; }
+		public float ShieldRechargeShareOnCooldown { get; private set; }
 		public float Weight { get; private set; }
 		public float RammingDamage { get; private set; }
 		public float EnergyAbsorption { get; private set; }

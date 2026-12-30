@@ -43,11 +43,12 @@ namespace Combat.Unit.HitPoints
 
 	public class Energy : IResourcePoints
 	{
-		public Energy(float max, float rechargeRate, float rechargeDelay)
+		public Energy(float max, float rechargeRate, float rechargeDelay, float rechargeRateOnDelay = 0f)
 		{
 			_rechargeRate = rechargeRate;
 			MaxValue = max;
 			_rechargeDelay = rechargeDelay;
+			_rechargeRateOnDelay = rechargeRateOnDelay;
 			_value = 1.0f;
 			_delay = 0.0f;
 		}
@@ -57,16 +58,19 @@ namespace Combat.Unit.HitPoints
 		public float MaxValue { get; private set; }
 		public float RechargeRate => _rechargeRate;
 
+		// The part of a step inside the delay recharges at _rechargeRateOnDelay, the rest at _rechargeRate.
 		public void Update(float elapsedTime)
 		{
 			if (_delay > elapsedTime)
 			{
 				_delay -= elapsedTime;
+				if (_rechargeRateOnDelay > 0 && MaxValue > 0)
+					ThreadSafe.AddClamp(ref _value, elapsedTime*_rechargeRateOnDelay/MaxValue, 0, 1);
 				return;
 			}
 
             if (MaxValue > 0)
-			    ThreadSafe.AddClamp(ref _value, (elapsedTime - _delay)*_rechargeRate/MaxValue, 0, 1);
+			    ThreadSafe.AddClamp(ref _value, ((elapsedTime - _delay)*_rechargeRate + _delay*_rechargeRateOnDelay)/MaxValue, 0, 1);
 			_delay = 0;
 		}
 		
@@ -109,6 +113,7 @@ namespace Combat.Unit.HitPoints
 		
 		private readonly float _rechargeRate;
 		private readonly float _rechargeDelay;
+		private readonly float _rechargeRateOnDelay;
 	}
 
 	public class HitPoints : IResourcePoints

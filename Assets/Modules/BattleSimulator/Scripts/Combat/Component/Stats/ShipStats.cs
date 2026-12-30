@@ -41,11 +41,13 @@ namespace Combat.Component.Stats
                 _armorPoints = new HitPoints(stats.ArmorPoints);
 
             if (stats.ShieldPoints > 0)
-                _shieldPoints = new Energy(stats.ShieldPoints, stats.ShieldRechargeRate, stats.ShieldRechargeCooldown);
+                _shieldPoints = new Energy(stats.ShieldPoints, stats.ShieldRechargeRate, stats.ShieldRechargeCooldown,
+                    stats.ShieldRechargeRateOnCooldown);
             else
                 _shieldPoints = new EmptyResources();
 
-            _energyPoints = new Energy(stats.EnergyPoints, stats.EnergyRechargeRate, stats.EnergyRechargeCooldown);
+            _energyPoints = new Energy(stats.EnergyPoints, stats.EnergyRechargeRate, stats.EnergyRechargeCooldown,
+                stats.EnergyRechargeRateOnCooldown);
         }
 
         public bool IsAlive => _armorPoints.Value > 0;

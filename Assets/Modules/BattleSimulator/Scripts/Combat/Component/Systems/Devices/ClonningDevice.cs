@@ -127,6 +127,8 @@ namespace Combat.Component.Systems.Devices
             public float EnergyRechargeRate => _stats.EnergyRechargeRate;
             public float ShieldRechargeRate => _stats.ShieldRechargeRate * _defense;
             public float ArmorRepairRate => _stats.ArmorRepairRate * _defense;
+            public float EnergyRechargeRateOnCooldown => _stats.EnergyRechargeRateOnCooldown;
+            public float ShieldRechargeRateOnCooldown => _stats.ShieldRechargeRateOnCooldown * _defense;
             public IShipLayout Layout => _stats.Layout;
             public float Weight => _stats.Weight;
             public float EnginePower => _stats.EnginePower;

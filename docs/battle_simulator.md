@@ -321,7 +321,7 @@ Each frame, these components rebuild their data from base values and then apply 
 
 Resource points ([`IResourcePoints.cs`](../Assets/Modules/BattleSimulator/Scripts/Combat/Unit/HitPoints/IResourcePoints.cs)):
 
-- `Energy` stores a 0–1 fraction. It recharges at `rechargeRate` per second after `rechargeDelay` seconds without use. It uses interlocked operations so that the AI thread can read it.
+- `Energy` stores a 0–1 fraction. It recharges at `rechargeRate` per second after `rechargeDelay` seconds without use, and at `rechargeRateOnDelay` (default 0) during that delay. It uses interlocked operations so that the AI thread can read it.
 - `HitPoints` is non-regenerating armor. `TryGet` throws `NotImplementedException`.
 - Armor uses `Energy` when `ArmorRepairRate > 0`. Ships with armor below 0.1 get `EmptyResources` and log an error.
 

@@ -9,10 +9,12 @@
     <member name="EnergyPoints" type="float" minvalue="-1000000" maxvalue="1000000" />
     <member name="EnergyRechargeRate" type="float" minvalue="-1000000" maxvalue="1000000" />
     <member name="EnergyRechargeCooldownModifier" type="float" minvalue="-5" maxvalue="5" />
-    
+    <member name="EnergyRechargeShareOnCooldown" type="float" minvalue="0" maxvalue="1">Share of this component's EnergyRechargeRate that keeps working during the recharge cooldown. Passive consumption reduces it in the same proportion as the normal rate</member>
+
     <member name="ShieldPoints" type="float" minvalue="-1000000" maxvalue="1000000" />
     <member name="ShieldRechargeRate" type="float" minvalue="-1000000" maxvalue="1000000" />
     <member name="ShieldRechargeCooldownModifier" type="float" minvalue="-5" maxvalue="5" />
+    <member name="ShieldRechargeShareOnCooldown" type="float" minvalue="0" maxvalue="1">Share of this component's ShieldRechargeRate that keeps working during the recharge cooldown. Negative shield rates reduce it in the same proportion as the normal rate</member>
 
     <member name="Weight" type="float" minvalue="-1000000" maxvalue="1000000" />
 

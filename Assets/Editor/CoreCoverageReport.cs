@@ -148,7 +148,7 @@ public static class CoreCoverageReport
         }
 
         if (component.WeaponsObsolete.Any())
-            reasons.Add(CoreShipMapper.ObsoleteAmmunitionReason);
+            AddReason(reasons, CoreShipMapper.ObsoleteAmmunitionReason);
         foreach (var device in component.Devices)
             AddReason(reasons, CoreShipMapper.DeviceInertReason(device.DeviceClass));
     }
@@ -230,10 +230,11 @@ public static class CoreCoverageReport
     private static HashSet<int> BuildsOf(Row row, ShipBuild build) =>
         build.Ship.ShipType == ShipType.Drone ? row.DroneBuilds : row.ShipBuilds;
 
-    private static void AddReason(SortedSet<string> reasons, string reason)
+    // The text alone: the deferred list names reasons by text.
+    private static void AddReason(SortedSet<string> reasons, InertReason reason)
     {
         if (reason != null)
-            reasons.Add(reason);
+            reasons.Add(reason.Text);
     }
 
     private static string Status(Row row, Dictionary<string, DeferredItem> deferred)

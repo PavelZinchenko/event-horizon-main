@@ -172,6 +172,8 @@ The default playlist is the `MusicPlaylist` asset [`Playlist.asset`](../Assets/B
 [`SoundPlayer`](../Assets/Modules/Services/Scripts/Audio/SoundPlayer.cs) is a `MonoBehaviour` in `LoaderScene` with several `AudioSource` components.
 
 - `Play(clip, soundId, loop)` and `Play(AudioClipId, soundId)` add a request to a locked queue. A clip already queued three times is dropped. `Stop(soundId)` queues a stop request.
+- A request can carry its own volume (a share of `Volume`) and stereo pan; `SetMix(soundId, volume, pan)` changes them on a running sound. The core combat scene uses both: sounds fade off screen and pan from the player ship.
+- At most 3 copies of one clip play at once, at least 60 ms apart, and each new copy plays at 1 / sqrt(copies), so a drone swarm with one weapon does not fill every voice at full volume. A loop, and a sound that replaces its own playing copy (same ID and clip), are exempt.
 - `Update` drains the queue. A clip that is still loading is retried every 0.2 s, up to 10 times. A request with a non-zero `soundId` reuses the source that already plays that ID, so looping sounds (engines, beams) can be stopped later. Otherwise it takes an idle source, or steals the non-looping source closest to its end.
 - Pause and resume follow `AppActivatedSignal`.
 

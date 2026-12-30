@@ -60,10 +60,10 @@ namespace Combat.Integration.Core
         public IReadOnlyDictionary<ShieldDefinition, CoreShieldLook> ShieldLooks => _shieldLooks;
 
         // Inert reasons the coverage report also gives (phase 5, step 1).
-        public const string ObsoleteAmmunitionReason = "obsolete ammunition";
+        public static readonly InertReason ObsoleteAmmunitionReason = InertReason.Intended("obsolete ammunition");
 
         // Null for a device class the core runs, else its inert reason (D1).
-        public static string DeviceInertReason(DeviceClass deviceClass)
+        public static InertReason DeviceInertReason(DeviceClass deviceClass)
         {
             switch (deviceClass)
             {
@@ -92,7 +92,7 @@ namespace Combat.Integration.Core
                 case DeviceClass.GravityGenerator:
                     return null;
                 default:
-                    return $"device {deviceClass}";
+                    return InertReason.Gap($"device {deviceClass}");
             }
         }
 
@@ -207,7 +207,7 @@ namespace Combat.Integration.Core
                     continue;
                 }
 
-                string inertReason = null;
+                InertReason inertReason = null;
                 var activationCost = 0f;
                 var mapped = IsDeathSpawn(device.DeviceClass)
                     ? MapDeathSpawn(device, stats, out inertReason)
@@ -268,8 +268,10 @@ namespace Combat.Integration.Core
                 Positive(stats.Weight),
                 fixedEngine ?? ToEngine(engine),
                 Positive(stats.ArmorPoints),
-                new ResourceDefinition(NonNegative(stats.ShieldPoints), stats.ShieldRechargeRate, NonNegative(stats.ShieldRechargeCooldown)),
-                new ResourceDefinition(NonNegative(stats.EnergyPoints), stats.EnergyRechargeRate, NonNegative(stats.EnergyRechargeCooldown)),
+                new ResourceDefinition(NonNegative(stats.ShieldPoints), stats.ShieldRechargeRate, NonNegative(stats.ShieldRechargeCooldown),
+                    NonNegative(stats.ShieldRechargeRateOnCooldown)),
+                new ResourceDefinition(NonNegative(stats.EnergyPoints), stats.EnergyRechargeRate, NonNegative(stats.EnergyRechargeCooldown),
+                    NonNegative(stats.EnergyRechargeRateOnCooldown)),
                 fixedEngine ?? ToEngine(new EngineStats(stats.EnginePowerWihoutEnergy, stats.TurnRateWihoutEnergy, stats.Weight, stats.Layout.CellCount, _database.ShipSettings)),
                 rammingDamageMultiplier: NonNegative(stats.RammingDamageMultiplier) * attack,
                 barrels: barrels,
@@ -316,7 +318,10 @@ namespace Combat.Integration.Core
                     ? specification.CustomAi
                     : BehaviorTreeSelection.ForDrone(_database.CombatSettings, bay.DroneBay, bay.Drone.CustomAI, bay.Behaviour == DroneBehaviour.Defensive);
             var kind = isClone ? "clone" : isDrone ? "drone" : "ship";
-            var mapping = new CoreShipMapping($"{kind} {specification.Info.Id.Value}", definition, infos,
+            var mappingName = $"{kind} {specification.Info.Id.Value}";
+            foreach (var info in infos)
+                InertReason.Log(mappingName, info);
+            var mapping = new CoreShipMapping(mappingName, definition, infos,
                 stats.ShipModel.ModelImage, modelScale, ai, aiTree, bay?.DroneBay.Range ?? 0f, stats.Autopilot, tint, isClone, turrets,
                 satelliteSources, LookSource(stats, isDrone, hasShadow: !isStationary), views);
             _mappings[definition] = mapping;
@@ -454,14 +459,14 @@ namespace Combat.Integration.Core
         // AmmunitionId at the death, with damage x Power x the ship damage multiplier. The toxic cloud takes the area
         // multiplier ship scale x Size + 1, so the 1-unit radius of ammunition 186 gives the legacy radius; the pack keeps
         // its own size. A ToxicWaste without ammunition (mods, until E5) gets ammunition 186 (question 4).
-        private DeathSpawnDefinition MapDeathSpawn(DeviceStats device, IShipStats stats, out string inertReason)
+        private DeathSpawnDefinition MapDeathSpawn(DeviceStats device, IShipStats stats, out InertReason inertReason)
         {
             var toxic = device.DeviceClass == DeviceClass.ToxicWaste;
             var ammunition = device.AmmunitionId ??
                 (toxic ? _database.GetAmmunition(new ItemId<Ammunition>(ToxicCloudId)) : null);
             if (ammunition == null)
             {
-                inertReason = "death spawn without ammunition";
+                inertReason = InertReason.Data("death spawn without ammunition");
                 return null;
             }
 
@@ -714,12 +719,6 @@ namespace Combat.Integration.Core
             devices.Add(device ?? InertDefinition);
             infos.Add(info);
             views.Add(view);
-        }
-
-        private static DeviceDefinition Inert(string reason, out string inertReason)
-        {
-            inertReason = reason;
-            return null;
         }
 
         // Built-in devices have no name; the class names them in logs.
