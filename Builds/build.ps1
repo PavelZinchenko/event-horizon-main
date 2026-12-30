@@ -12,8 +12,23 @@ if ($Help) {
     Write-Host 'Usage: build.cmd <android|windows|linux|mac|ios> [more targets] [-Aab]'
     Write-Host 'Android defaults to APK. macOS uses Mono; all other targets use IL2CPP.'
     Write-Host 'iOS exports an Xcode project; compile and sign it on macOS.'
+    Write-Host 'Warns when Settings/Debug.json enables the debug console.'
     Write-Host 'Configure Unity and signing in build.local.ps1 or environment variables. See docs/build.md.'
     exit 0
+}
+
+function Show-DebugConsoleWarning {
+    $path = Join-Path (Split-Path -Parent $PSScriptRoot) 'Assets/Modules/Database/Resources/Database/Settings/Debug.json'
+    try {
+        $settings = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+        # The property is optional; the game treats a missing value as false.
+        $property = $settings.PSObject.Properties['EnableDebugConsole']
+        if ($null -ne $property -and $property.Value -eq $true) {
+            Write-Warning "DEBUG CONSOLE IS ENABLED in this build. For a release, set EnableDebugConsole to false in $path"
+        }
+    } catch {
+        Write-Warning "Cannot check the debug console setting in ${path}: $($_.Exception.Message)"
+    }
 }
 
 $buildLock = $null
@@ -25,6 +40,8 @@ try {
         $target
     } | Select-Object -Unique)
     if ($Aab -and 'android' -notin $Targets) { throw '-Aab requires the android target.' }
+
+    Show-DebugConsoleWarning
 
     $projectPath = Split-Path -Parent $PSScriptRoot
     $localSettings = Join-Path $PSScriptRoot 'build.local.ps1'
@@ -109,7 +126,8 @@ try {
             try {
                 foreach ($file in Get-ChildItem -LiteralPath $windowsPath -Recurse -File -Force) {
                     $entryName = $file.FullName.Substring($windowsPath.Length + 1).Replace('\', '/')
-                    if ($entryName -match '(^|/)[^/]*_BackUpThisFolder_ButDontShipItWithYourGame/') { continue }
+                    # The folder also holds local saves (SavesDir), old players, and debug symbols. Ship only player files.
+                    if ($entryName -notmatch '^(eventhorizon\.exe|UnityCrashHandler64\.exe|[^/]+\.dll|(eventhorizon_Data|D3D12)/.+)$') { continue }
                     [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
                         $archive, $file.FullName, $entryName, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
                 }
@@ -145,6 +163,8 @@ try {
     }
     if ($failed.Count -gt 0) { throw "Build failed: $($failed -join ', '). Logs: $runPath" }
     Write-Host "Completed $($Targets -join ', ') with build number $buildNumber."
+    # Repeat the warning here: the first one is far up the console after a long build.
+    Show-DebugConsoleWarning
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
